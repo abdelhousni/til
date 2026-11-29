@@ -31,6 +31,13 @@ git fetch --unshallow   # only if make build says "This is a shallow clone"
 make build    # creates .venv on first run, then writes _site/
 ```
 
+`make build` runs `build_site.py`, then Pagefind
+(`.venv/bin/python -m pagefind --site _site`), which writes the search index
+and its UI into `_site/pagefind/`. A build made with `build_site.py` alone
+has no working search: the search button doesn't appear, and the two
+`pagefind/pagefind-component-ui` files answer 404, which the driver reports
+as failed requests.
+
 ## Run (agent path)
 
 Serve `_site/` in the background and wait for the port:
@@ -84,7 +91,7 @@ make serve    # builds, then serves on http://localhost:8000/ until ctrl-c
 ## Test
 
 ```bash
-make check    # build, internal link check, then Mermaid syntax
+make check    # build, internal link check, Mermaid syntax, then SVG files
 ```
 
 Mermaid diagrams are checked without a browser: `check_mermaid.mjs` parses
@@ -99,6 +106,17 @@ node check_mermaid.mjs podman/artifactory-as-a-pull-through-mirror.md
 
 It doesn't check layout. For a new or changed diagram, screenshot it with
 the driver and look at it.
+
+Hand-written SVG diagrams (see "Diagrams" in CLAUDE.md) are checked by
+`check_svg.py`, with Python's standard library only. It checks that each
+file is well-formed XML, has a `<title>`, and loads nothing from another
+file. A browser shows nothing for an SVG that isn't well-formed, so run it
+after every edit, then screenshot the `<figure>`:
+
+```bash
+make check-svg
+python3 check_svg.py devops/pdca-deming-wheel-on-a-slope.svg
+```
 
 `make preflight` is what CI runs; it also rewrites `README.md` and checks
 external links, which is slow.

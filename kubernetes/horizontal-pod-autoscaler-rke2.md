@@ -1,6 +1,6 @@
 # The HorizontalPodAutoscaler scales on an average, and it can't see a quota
 
-Sixteenth entry in the RKE2/Kubernetes series. So far every Deployment has run the number of replicas someone typed. The *HorizontalPodAutoscaler* (HPA) changes that number on its own, from a measurement. This entry runs one on RKE2 v1.36.4 under real CPU load, and watches how fast it scales up, how slowly it scales down, and two cases where its numbers say one thing and the cluster another.
+Seventeenth entry in the RKE2/Kubernetes series. So far every Deployment has run the number of replicas someone typed. The *HorizontalPodAutoscaler* (HPA) changes that number on its own, from a measurement. This entry runs one on RKE2 v1.36.4 under real CPU load, and watches how fast it scales up, how slowly it scales down, and two cases where its numbers say one thing and the cluster another.
 
 ## Two autoscalers, two different things to add
 
