@@ -105,6 +105,8 @@ A **flake** is a directory with a `flake.nix` that declares its inputs, here the
 
 Commit both files, and another machine using the same `flake.lock` gets the same package set. In a Git repository, Nix only reads tracked files: before `git add flake.nix`, it stopped with `Path 'flake.nix' in the repository "/home/dev/p" is not tracked by Git.` and suggested `git -C "/home/dev/p" add -N "flake.nix"`. `git add -N` (*intent to add*) makes Git track the file without staging its content. The usual input is `github:NixOS/nixpkgs/nixos-26.05`; the channel tarball was used here because that form goes through GitHub's API, which the test environment's proxy refused. [The standalone Home Manager entry](../nixos/home-manager-standalone-wsl-uv-ansible-opentofu.md) uses a flake like this one to manage a whole user environment on WSL2.
 
+To get older versions, point the input at an older release. With `https://channels.nixos.org/nixos-25.11/nixexprs.tar.xz` instead, the same shell gave `jq` 1.8.1 and `tree` 2.2.1, against 1.8.2 and 2.3.2 from 26.05; `ripgrep` was 15.1.0 in both. The two shells live side by side in `/nix/store`, and each directory gets the versions its own `flake.lock` names.
+
 ## pkgx
 
 pkgx runs a program without installing it: it downloads the package into `~/.pkgx` on first use and runs it from there, without touching your `PATH`.
@@ -117,6 +119,8 @@ pkgx +jq +tree -- bash             # a shell with both on PATH
 ```
 
 After those commands, `command -v rg jq` found nothing: the packages were in `~/.pkgx/crates.io/ripgrep/v16.0.0/` and so on, only reachable through `pkgx`. Packages are named by their project's home, such as `crates.io/ripgrep` or `stedolan.github.io/jq`.
+
+`ldd` on those files showed the same split as Homebrew: `libc`, `libm`, `libpthread` and `libgcc_s` come from the distribution, and other libraries, such as `jq`'s `libonig`, from `~/.pkgx`. `readelf -d` shows how: each binary carries a relative `RPATH` (`$ORIGIN/../../../../github.com/kkos/oniguruma/v6/lib` and so on) that points inside `~/.pkgx`.
 
 The installer also writes two one-line launchers next to it, `pkgm` and `mash`, each of which runs that tool through `pkgx`; `pkgm` was 0.12.2. Two companion tools matter here ([docs.pkgx.sh](https://docs.pkgx.sh/)):
 
@@ -137,10 +141,10 @@ In that directory, `eval "$(pkgx dev)"` put `jq` 1.7.1 and `ripgrep` 14.1.1 on t
 |---|---|---|---|
 | Root needed | to create `/home/linuxbrew` once | to create `/nix` once (single-user); the daemon install runs a root service | to put `pkgx` in `/usr/local/bin` once |
 | Programs on your `PATH` | yes, from the prefix | yes, from the profile | no, unless you use `pkgm` or `dev` |
-| Libraries from the distribution | glibc and gcc, when recent enough | none | not checked |
+| Libraries from the distribution | glibc and gcc, when recent enough | none | glibc and `libgcc_s`; the rest from `~/.pkgx` |
 | Declarative file | `Brewfile` | `flake.nix` | `pkgx.yaml` |
 | Lockfile | none, by design | `flake.lock` | none |
-| Older versions | no | by pointing the input at an older release (not tested here) | yes, `pkgx rg@14` |
+| Older versions | no | by pointing the input at an older release (`nixos-25.11` gave `jq` 1.8.1) | yes, `pkgx rg@14` |
 | Remove what's no longer listed | `brew bundle cleanup` | a dev shell only ever contains what `flake.nix` lists | nothing to remove: nothing was installed |
 | Undo | no | `nix profile rollback` | not needed |
 | Experimental parts | none | the `nix` command and flakes | none |
