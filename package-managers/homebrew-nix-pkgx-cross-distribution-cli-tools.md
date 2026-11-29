@@ -4,11 +4,11 @@ Third entry in the Portable environments series. [The second entry](apt-dnf-pacm
 
 | Tool | Version measured | Installs into | Its declarative file |
 |---|---|---|---|
-| Homebrew | 7.0.12 | `/home/linuxbrew/.linuxbrew` | `Brewfile` |
-| Nix | 2.35.4 | `/nix/store`, linked from `~/.nix-profile` | `flake.nix` and `flake.lock` |
-| pkgx | 2.11.0 | `~/.pkgx` | `pkgx.yaml` |
+| Homebrew | 7.0.17 | `/home/linuxbrew/.linuxbrew` | `Brewfile` |
+| Nix | 2.36.0 | `/nix/store`, linked from `~/.nix-profile` | `flake.nix` and `flake.lock` |
+| pkgx | 2.11.1 | `~/.pkgx` | `pkgx.yaml` |
 
-`ripgrep` 15.2.0 and `jq` 1.8.2 came out of all three, the same versions Fedora and Arch ship (see the second entry), and newer than Ubuntu's ripgrep 15.1.0.
+`ripgrep` 16.0.0 and `jq` 1.8.2 came out of all three. Arch ships the same versions; Fedora 45 ships ripgrep 15.2.0, and Ubuntu 26.04.1 ships ripgrep 15.1.0 and jq 1.8.1.
 
 ## Homebrew
 
@@ -22,7 +22,7 @@ eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"   # in ~/.bashrc or ~/.zs
 brew install ripgrep jq
 ```
 
-The installer uses `sudo` to create `/home/linuxbrew`, then gives it to your user (`stat` showed the prefix owned by `dev`, the test user), and nothing after that needs root. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) asks for a working C compiler and the usual development tools on the host. Installing `ripgrep` and `jq` from bottles took under 10 seconds. `ldd` shows the mix: `rg` loads `libpcre2` from Homebrew's prefix, but `libc` and `libgcc_s` from the distribution. Homebrew uses the host's glibc and gcc when they are recent enough, and installs its own otherwise.
+The installer uses `sudo` to create `/home/linuxbrew`, then gives it to your user (`stat` showed the prefix owned by `dev`, the test user), and nothing after that needs root. [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) asks for a working C compiler and the usual development tools on the host. Installing `ripgrep` and `jq` from bottles took about 15 seconds. `ldd` shows the mix: `rg` loads `libpcre2` from Homebrew's prefix, but `libc` and `libgcc_s` from the distribution. Homebrew uses the host's glibc and gcc when they are recent enough, and installs its own otherwise.
 
 Run as root in a container, the installer and `brew install` both worked too, and the prefix was then owned by root.
 
@@ -50,7 +50,7 @@ brew "tree"
 
 ## Nix
 
-Nix builds every package into its own directory under `/nix/store`, named after a hash of everything that went into the build: `/nix/store/yn2n603bacr51pigr0d9ldx7bcd51vlh-ripgrep-15.2.0`. Two versions of a library never overwrite each other, because they live in different directories. Prebuilt results come from a *binary cache*, `cache.nixos.org`. A **profile** is the set of packages linked into your `PATH`, from `~/.nix-profile/bin`. [The NixOS first-steps entry](../nixos/first-steps-configuration-generations-rollback.md) covers the same ideas on a NixOS machine.
+Nix builds every package into its own directory under `/nix/store`, named after a hash of everything that went into the build: `/nix/store/ma45yy5f1xg19xcxx55z16qlhl180dp3-ripgrep-16.0.0`. Two versions of a library never overwrite each other, because they live in different directories. Prebuilt results come from a *binary cache*, `cache.nixos.org`. A **profile** is the set of packages linked into your `PATH`, from `~/.nix-profile/bin`. [The NixOS first-steps entry](../nixos/first-steps-configuration-generations-rollback.md) covers the same ideas on a NixOS machine.
 
 [The download page](https://nixos.org/download/) gives two installs. The *multi-user* one (`--daemon`) runs a `nix-daemon` service and is the one it recommends on Linux with systemd; on WSL it needs systemd enabled. These containers have no systemd, so this test used the *single-user* one:
 
@@ -61,17 +61,19 @@ curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh -s -- --no
 
 It used `sudo` once, to create `/nix`, owned by the user afterwards. Sourcing `nix.sh` did nothing until `USER` was set: `docker run` doesn't set it, and the script needs it.
 
-The `nix` command and flakes are still **experimental features** in Nix 2.35 ([the manual's list](https://nix.dev/manual/nix/2.35/development/experimental-features)), so they have to be switched on:
+The `nix` command and flakes are still **experimental features** in Nix 2.36 ([the manual's list](https://nix.dev/manual/nix/2.36/development/experimental-features)), so they have to be switched on:
 
 ```bash
 echo "experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
-nix profile add nixpkgs#ripgrep nixpkgs#jq   # 17 seconds, from the binary cache
+nix profile add nixpkgs#ripgrep nixpkgs#jq   # about 20 seconds, from the binary cache
 nix profile remove jq
 nix profile rollback                          # "switching profile from version 3 to 2": jq is back
 nix run nixpkgs#hello                         # runs it without adding it to the profile
 ```
 
-Every change to a profile is a numbered version, and `nix profile history` lists them. That rollback is the undo that Homebrew and pacman lack. `ldd` on `rg` showed only `/nix/store` paths, down to `gcc-16.2.0-lib`: unlike Homebrew, Nix takes nothing from the distribution.
+Every change to a profile is a numbered version, and `nix profile history` lists them. That rollback is the undo that Homebrew and pacman lack. `ldd` on `rg` showed only `/nix/store` paths, down to `gcc-16.2.0-lib`, and `readelf -l` gave its loader as `/nix/store/…-glibc-2.44-57/lib/ld-linux-x86-64.so.2`: unlike Homebrew, Nix takes nothing from the distribution.
+
+`nixpkgs#ripgrep` names a package in `nixpkgs` as Nix's default registry resolves it. In Nix 2.36, `nix registry list` maps `nixpkgs` to `https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst`, the unstable branch, which is why it gave ripgrep 16.0.0.
 
 ### A flake pins everything
 
@@ -90,18 +92,18 @@ A **flake** is a directory with a `flake.nix` that declares its inputs, here the
 }
 ```
 
-`nix develop -c tree --version` printed `tree v2.3.2` after 20 seconds, and `flake.lock` recorded:
+`nix develop -c tree --version` printed `tree v2.3.2` after about 20 seconds. In the same shell, `rg` is 15.1.0, the version in the NixOS 26.05 release, not the 16.0.0 from the unstable branch above. `flake.lock` recorded:
 
 ```json
 "locked": {
-  "narHash": "sha256-4D+5oPvxkOa6tTCWXi4jwRfmWhDXGRSrX4+eOTItLh0=",
-  "rev": "c56a87d8e41ce69bd2af57eb35dcc117a9dfca33",
+  "narHash": "sha256-N/7kyclnRCYhFkDm/wd54JuWTAH+oj8iScl8jb9OcU4=",
+  "rev": "2ced669bc364aaadc953d5891c0d3edb6f521a00",
   "type": "tarball",
-  "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.13627.c56a87d8e41c/nixexprs.tar.xz"
+  "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.15358.2ced669bc364/nixexprs.tar.xz"
 }
 ```
 
-Commit both files, and another machine using the same `flake.lock` gets the same package set. In a Git repository, Nix only reads tracked files: before `git add flake.nix`, it stopped with `Path 'flake.nix' in the repository "/home/dev/p" is not tracked by Git.` The usual input is `github:NixOS/nixpkgs/nixos-26.05`; the channel tarball was used here because that form goes through GitHub's API, which the test environment's proxy refused. [The standalone Home Manager entry](../nixos/home-manager-standalone-wsl-uv-ansible-opentofu.md) uses a flake like this one to manage a whole user environment on WSL2.
+Commit both files, and another machine using the same `flake.lock` gets the same package set. In a Git repository, Nix only reads tracked files: before `git add flake.nix`, it stopped with `Path 'flake.nix' in the repository "/home/dev/p" is not tracked by Git.` and suggested `git -C "/home/dev/p" add -N "flake.nix"`. `git add -N` (*intent to add*) makes Git track the file without staging its content. The usual input is `github:NixOS/nixpkgs/nixos-26.05`; the channel tarball was used here because that form goes through GitHub's API, which the test environment's proxy refused. [The standalone Home Manager entry](../nixos/home-manager-standalone-wsl-uv-ansible-opentofu.md) uses a flake like this one to manage a whole user environment on WSL2.
 
 ## pkgx
 
@@ -109,14 +111,14 @@ pkgx runs a program without installing it: it downloads the package into `~/.pkg
 
 ```bash
 curl -fsS https://pkgx.sh | sh     # puts a 10 MB pkgx binary in /usr/local/bin
-pkgx rg --version                  # ripgrep 15.2.0, under 1 second
+pkgx rg --version                  # ripgrep 16.0.0, about 1 second
 pkgx rg@14 --version               # ripgrep 14.1.1, side by side
 pkgx +jq +tree -- bash             # a shell with both on PATH
 ```
 
-After those commands, `command -v rg jq` found nothing: the packages were in `~/.pkgx/crates.io/ripgrep/v15.2.0/` and so on, only reachable through `pkgx`. Packages are named by their project's home, such as `crates.io/ripgrep` or `stedolan.github.io/jq`.
+After those commands, `command -v rg jq` found nothing: the packages were in `~/.pkgx/crates.io/ripgrep/v16.0.0/` and so on, only reachable through `pkgx`. Packages are named by their project's home, such as `crates.io/ripgrep` or `stedolan.github.io/jq`.
 
-Two companion tools come with the installer ([docs.pkgx.sh](https://docs.pkgx.sh/)):
+The installer also writes two one-line launchers next to it, `pkgm` and `mash`, each of which runs that tool through `pkgx`; `pkgm` was 0.12.2. Two companion tools matter here ([docs.pkgx.sh](https://docs.pkgx.sh/)):
 
 - **`pkgm`** installs packages for good. Run as the normal user, `pkgm install jq` put `jq` in `~/.local/bin`, not in `/usr/local` as the docs describe for it.
 - **`dev`** gives a project its own tools, from a `pkgx.yaml` ([dev's README](https://github.com/pkgxdev/dev)):
@@ -145,6 +147,6 @@ In that directory, `eval "$(pkgx dev)"` put `jq` 1.7.1 and `ripgrep` 14.1.1 on t
 
 ## Sources and where this ran
 
-Versions were measured, not taken from articles: the coverage found for Homebrew stopped at 5.1, and the installer gave 7.0.12. Documentation used: [brew.sh](https://brew.sh/), [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux), [Brew Bundle and Brewfile](https://docs.brew.sh/Brew-Bundle-and-Brewfile), [nixos.org/download](https://nixos.org/download/), [Nix experimental features](https://nix.dev/manual/nix/2.35/development/experimental-features), [docs.pkgx.sh](https://docs.pkgx.sh/) and [pkgxdev/dev](https://github.com/pkgxdev/dev), all read on 8 November 2026.
+Versions were measured, not taken from articles: the coverage found for Homebrew stopped at 5.1, and the installer gave 7.0.12 on 8 November and 7.0.17 on 29 November. Documentation used: [brew.sh](https://brew.sh/), [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux), [Brew Bundle and Brewfile](https://docs.brew.sh/Brew-Bundle-and-Brewfile), [nixos.org/download](https://nixos.org/download/), [Nix experimental features](https://nix.dev/manual/nix/2.36/development/experimental-features), [docs.pkgx.sh](https://docs.pkgx.sh/) and [pkgxdev/dev](https://github.com/pkgxdev/dev), first read on 8 November 2026 and again on 29 November 2026.
 
-Everything ran under Docker in a Linux cloud container, on 8 November 2026, in the official Ubuntu 26.04, Fedora 45 and Arch images with a `dev` user added. Nothing ran in WSL or on macOS, and the Nix multi-user install wasn't tested, because the containers have no systemd.
+Everything ran under Docker in a Linux cloud container, first on 8 November 2026 and again on 29 November 2026, in the official Ubuntu 26.04.1, Fedora 45 and Arch images with a `dev` user added. The versions above are from the second run. `pkgm` and `dev` are Deno programs: behind the test environment's proxy, they failed to load their dependencies from `jsr.io` until `DENO_CERT` pointed at the system CA bundle. Nothing ran in WSL or on macOS, and the Nix multi-user install wasn't tested, because the containers have no systemd.
