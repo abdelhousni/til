@@ -6,11 +6,11 @@ Versions measured here:
 
 | Distribution | Package manager | Low-level tool |
 |---|---|---|
-| Ubuntu 26.04.1 LTS | `apt` 3.2.0 | `dpkg` |
-| Fedora 45 | `dnf5` 5.4.7.0 | RPM 6.1.0 |
-| Arch Linux (image of 7 November 2026) | `pacman` 7.1.0 | `libalpm` 16.0.1 |
+| Ubuntu 26.04.1 LTS | `apt` 3.2.1 | `dpkg` |
+| Fedora 45 | `dnf5` 5.4.8.0 | RPM 6.1.0 |
+| Arch Linux (image of 29 November 2026) | `pacman` 7.1.0 | `libalpm` 16.0.1 |
 
-Articles about Ubuntu 26.04 announced apt 3.1. Ubuntu 26.04.1 already ships 3.2.0, so check `apt --version` rather than trusting the release-day coverage.
+Articles about Ubuntu 26.04 announced apt 3.1. Ubuntu 26.04.1 shipped 3.2.0 on 8 November and 3.2.1 on 29 November, so check `apt --version` rather than trusting the release-day coverage.
 
 ## A few terms first
 
@@ -42,7 +42,7 @@ Articles about Ubuntu 26.04 announced apt 3.1. Ubuntu 26.04.1 already ships 3.2.
 | Empty the package cache | `apt clean` | `dnf clean all` | `pacman -Scc` |
 | Repository configuration | `/etc/apt/sources.list.d/ubuntu.sources` | `/usr/share/dnf5/repos.d/` for the distribution's repositories, `/etc/yum.repos.d/` for yours | `/etc/pacman.conf` and `/etc/pacman.d/mirrorlist` |
 
-On all three, `ripgrep` 15 installed, `/usr/bin/rg` was reported as owned by the `ripgrep` package, and removing it left no orphans.
+On all three, `ripgrep` installed (15.1.0 on Ubuntu, 15.2.0 on Fedora, 16.0.0 on Arch), `/usr/bin/rg` was reported as owned by the `ripgrep` package, and removing it left no orphans.
 
 ## What differs, and bites
 
@@ -78,7 +78,7 @@ pacman -Qqen > packages-arch.txt
 pacman -Syu --needed - < packages-arch.txt
 ```
 
-All three imports succeeded, and `rg` and `tree` were present afterwards. The lists weren't the same size: 89 lines on Ubuntu, 23 on Fedora and 3 on Arch (`base`, `ripgrep`, `tree`). The Ubuntu and Fedora images mark much of their own content as installed on request, so before committing such a list, trim it to what you actually chose. The **AUR** (*Arch User Repository*) is Arch's collection of community build recipes, outside the official repositories; `pacman` can't install from it, so the `-m` list needs a separate tool.
+All three imports succeeded, and `rg` and `tree` were present afterwards. The lists weren't the same size: 90 lines on Ubuntu, 23 on Fedora and 3 on Arch (`base`, `ripgrep`, `tree`). The Ubuntu and Fedora images mark much of their own content as installed on request, so before committing such a list, trim it to what you actually chose. The **AUR** (*Arch User Repository*) is Arch's collection of community build recipes, outside the official repositories; `pacman` can't install from it, so the `-m` list needs a separate tool.
 
 ## Pinning a whole repository to a date
 
@@ -94,4 +94,4 @@ All three imports succeeded, and `rg` and `tree` were present afterwards. The li
 - dnf: `dnf --help` on Fedora 45; [Relocate RPM repository configs to /usr](https://fedoraproject.org/wiki/Changes/RelocateRpmRepoConfigsToUsr).
 - pacman: `pacman -h` and `pacman -Rh` on Arch; the Arch Wiki pages linked above (the wiki refused automated access on 8 November, so the Partial upgrades rule is as quoted by mirrors of that page).
 
-Every command ran in the official container images (`ubuntu:26.04`, `quay.io/fedora/fedora:45`, `ghcr.io/archlinux/archlinux:latest`) under Docker in a Linux cloud container, on 7 and 8 November 2026. None of it ran in WSL, where these distributions use the same package managers.
+Every command ran in the official container images (`ubuntu:26.04`, `quay.io/fedora/fedora:45`, `ghcr.io/archlinux/archlinux:latest`) under Docker in a Linux cloud container, on 7 and 8 November 2026. The versions, the `ripgrep` install, owner and orphan checks, and the sizes of the exported lists were measured again on 29 November 2026. None of it ran in WSL, where these distributions use the same package managers.
