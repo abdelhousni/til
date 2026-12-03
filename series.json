@@ -113,7 +113,8 @@
     "title": "DevSecOps for Linux, applied",
     "entries": [
       "devops/devops-devsecops-dora-cicd-gitops-terminology.md",
-      "devops/pdca-deming-wheel-applied-to-devsecops-work.md"
+      "devops/pdca-deming-wheel-applied-to-devsecops-work.md",
+      "devops/service-design-and-transition-documents.md"
     ]
   },
   "portable-environments": {
