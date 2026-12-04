@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+<!--
+  The documents of a service, grouped by the stakeholder each one is mainly
+  for. Used by service-design-and-transition-documents.md, with the same
+  documents and colours as service-documents-by-time.svg.
+
+  Source: Marco Antonio Carcano, DevSecOps and DevOps for Linux: The
+  Foundations, chapter 2 (pages 16 to 23), and his SDD template article on
+  grimoire.carcano.ch. Where the book names a document's reader, the
+  document sits in that column; elsewhere the placement is this site's
+  reading, as the entry explains.
+
+  Dependencies: none. Plain SVG 1.1 written in a text editor: no script, no
+  external font, image or stylesheet, no generator. Shown with an <img> tag.
+
+  Layout: six columns 150 wide, 12 apart, starting at x 20, 182, 344, 506,
+  668 and 830. A header 50 high at y 12, then cards 78 high at y 76, 166
+  and 256: two lines of title (y plus 18 and 33) and two lines of note
+  (y plus 52 and 66). Colours: blue for design documents, green for
+  transition documents, orange for one that spans both.
+
+  To edit: change the numbers below, then run make check-svg and look at it
+  in a browser. An XML comment can't contain two hyphens in a row.
+-->
+  <title id="title">The documents of a service, by stakeholder</title>
+  <desc id="desc">Six columns, one per stakeholder, each listing the documents mainly written for it. Business: the Project Data Sheet. Project management: the WBS Document, the Work Organizational Structure and the RACI matrix. Architect and security team: the High-Level Design Document, risk assessment and treatment, and the exceptions to company standards. Engineering: the Solution Design Document, the Solution Delivery Document or CMDB entries, and the delivery automation with its documentation. Operations and support: the operating documentation and training, and the smoke test report. Users: the SLA or OLA, and the service request and incident processes.</desc>
+  <rect width="1000" height="420" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#1a1a1a">
+
+    <!-- Stakeholders -->
+    <g fill="#33415c">
+      <rect x="20" y="12" width="150" height="50" rx="6"/>
+      <rect x="182" y="12" width="150" height="50" rx="6"/>
+      <rect x="344" y="12" width="150" height="50" rx="6"/>
+      <rect x="506" y="12" width="150" height="50" rx="6"/>
+      <rect x="668" y="12" width="150" height="50" rx="6"/>
+      <rect x="830" y="12" width="150" height="50" rx="6"/>
+    </g>
+    <g text-anchor="middle" fill="#ffffff">
+      <g font-size="13" font-weight="bold">
+        <text x="95" y="33">Business</text>
+        <text x="257" y="33">Project management</text>
+        <text x="419" y="33">Architect, security</text>
+        <text x="581" y="33">Engineering</text>
+        <text x="743" y="33">Operations, support</text>
+        <text x="905" y="33">Users</text>
+      </g>
+      <g font-size="11" fill="#e6eaf0">
+        <text x="95" y="51">product owner, sponsors</text>
+        <text x="257" y="51">plan and staff the work</text>
+        <text x="419" y="51">review risk and design</text>
+        <text x="581" y="51">developers, DevOps team</text>
+        <text x="743" y="51">operate the service</text>
+        <text x="905" y="51">customers, other teams</text>
+      </g>
+    </g>
+
+    <!-- Design documents (blue) -->
+    <g fill="#dbe7fb" stroke="#3f63b8" stroke-width="1.5">
+      <rect x="20" y="76" width="150" height="78" rx="6"/>
+      <rect x="182" y="76" width="150" height="78" rx="6"/>
+      <rect x="344" y="76" width="150" height="78" rx="6"/>
+      <rect x="344" y="256" width="150" height="78" rx="6"/>
+      <rect x="506" y="76" width="150" height="78" rx="6"/>
+    </g>
+    <!-- Transition documents (green) -->
+    <g fill="#d4f0e4" stroke="#2f8a66" stroke-width="1.5">
+      <rect x="182" y="166" width="150" height="78" rx="6"/>
+      <rect x="182" y="256" width="150" height="78" rx="6"/>
+      <rect x="506" y="166" width="150" height="78" rx="6"/>
+      <rect x="506" y="256" width="150" height="78" rx="6"/>
+      <rect x="668" y="76" width="150" height="78" rx="6"/>
+      <rect x="668" y="166" width="150" height="78" rx="6"/>
+      <rect x="830" y="76" width="150" height="78" rx="6"/>
+      <rect x="830" y="166" width="150" height="78" rx="6"/>
+    </g>
+    <!-- Spanning both stages (orange) -->
+    <rect x="344" y="166" width="150" height="78" rx="6" fill="#fde3bd" stroke="#b07a1e" stroke-width="1.5"/>
+
+    <!-- Titles -->
+    <g font-size="12" font-weight="bold" text-anchor="middle">
+      <text x="95" y="94">Project Data Sheet</text>
+      <text x="95" y="109">(PDS)</text>
+
+      <text x="257" y="94">WBS Document</text>
+      <text x="257" y="184">Work Organizational</text>
+      <text x="257" y="199">Structure (WOS)</text>
+      <text x="257" y="274">RACI matrix</text>
+
+      <text x="419" y="94">High-Level Design</text>
+      <text x="419" y="109">Document</text>
+      <text x="419" y="184">Risk assessment</text>
+      <text x="419" y="199">and treatment</text>
+      <text x="419" y="274">Exceptions to</text>
+      <text x="419" y="289">company standards</text>
+
+      <text x="581" y="94">Solution Design</text>
+      <text x="581" y="109">Document</text>
+      <text x="581" y="184">Solution Delivery</text>
+      <text x="581" y="199">Document or CMDB</text>
+      <text x="581" y="274">Delivery automation</text>
+      <text x="581" y="289">and its docs</text>
+
+      <text x="743" y="94">Operating docs</text>
+      <text x="743" y="109">and training</text>
+      <text x="743" y="184">Smoke test report</text>
+
+      <text x="905" y="94">SLA or OLA</text>
+      <text x="905" y="184">Service request and</text>
+      <text x="905" y="199">incident processes</text>
+    </g>
+
+    <!-- Notes -->
+    <g font-size="11" fill="#3d4650" text-anchor="middle">
+      <text x="95" y="128">aim, scope, value,</text>
+      <text x="95" y="142">milestones, rough cost</text>
+
+      <text x="257" y="128">every step: who, how</text>
+      <text x="257" y="142">long, cost, what first</text>
+      <text x="257" y="218">people and teams for</text>
+      <text x="257" y="232">each WBS task</text>
+      <text x="257" y="308">responsible, accountable,</text>
+      <text x="257" y="322">consulted, informed</text>
+
+      <text x="419" y="128">components, platforms,</text>
+      <text x="419" y="142">backup and restore</text>
+      <text x="419" y="218">required before</text>
+      <text x="419" y="232">the go-live</text>
+      <text x="419" y="308">accepted by the architect</text>
+      <text x="419" y="322">and the security team</text>
+
+      <text x="581" y="128">each component and</text>
+      <text x="581" y="142">its interfaces in detail</text>
+      <text x="581" y="218">the instances in</text>
+      <text x="581" y="232">each environment</text>
+      <text x="581" y="308">deliver, update, back</text>
+      <text x="581" y="322">up, decommission</text>
+
+      <text x="743" y="128">mandatory before</text>
+      <text x="743" y="142">the handover</text>
+      <text x="743" y="218">run before</text>
+      <text x="743" y="232">the go-live</text>
+
+      <text x="905" y="128">availability, support</text>
+      <text x="905" y="142">response time</text>
+      <text x="905" y="218">reviewed by the</text>
+      <text x="905" y="232">security team</text>
+    </g>
+
+    <!-- Legend -->
+    <g font-size="12">
+      <rect x="20" y="360" width="16" height="16" rx="3" fill="#dbe7fb" stroke="#3f63b8" stroke-width="1.5"/>
+      <text x="44" y="373">Design document</text>
+      <rect x="170" y="360" width="16" height="16" rx="3" fill="#d4f0e4" stroke="#2f8a66" stroke-width="1.5"/>
+      <text x="194" y="373">Transition document</text>
+      <rect x="340" y="360" width="16" height="16" rx="3" fill="#fde3bd" stroke="#b07a1e" stroke-width="1.5"/>
+      <text x="364" y="373">Spans design and transition</text>
+    </g>
+  </g>
+  <!-- Signature: the year is the year this drawing was made -->
+  <text x="990" y="410" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6e7781" text-anchor="end">© 2026 Abdellatif Housni · til.housni.eu</text>
+</svg>

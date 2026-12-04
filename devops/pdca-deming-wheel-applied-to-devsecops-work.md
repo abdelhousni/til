@@ -34,16 +34,16 @@ The book turns the cycle into concrete steps for designing a service (its Table 
 | Initial design | A first design from the products' documentation, without trusting it blindly; plan for maintainability and security from the start | Plan | An ADR (architecture decision record) for each choice, a threat model, naming conventions |
 | Set up a lab environment | Disposable instances for research and destructive tests, such as a risky upgrade; kept for the whole life of the service | Do | The Proxmox and RKE2 lab, containers, where roles, playbooks and Helm charts run first |
 | Live demo | Show the stakeholders a working subset of the features; it can send work back to the lab | Do, Check | A merge request reviewed with the requester, on a lab or review environment |
-| Draw up the WBS document | After the demo is approved, a *work breakdown structure* (WBS): the list of steps to get the project to production | Act | The issue split into tasks, one merge request each |
+| Draw up the WBS document | After the demo is approved, a *work breakdown structure* (WBS): every step to get the project to production, with who does it, how long it takes, what it costs and which steps must come first | Act | The issue split into tasks, each with the skill it needs, an estimate and the tasks it waits for; one merge request each |
 | Guess an estimate | Effort, elapsed time and costs, once the WBS exists | Act | Effort and lead time per task |
 | Go or no-go | A business and financial decision: whether to continue, implement only part, and in which order | Act | The decision recorded in the ADR or the issue |
 
-The Initial design step asks for most of the security work. The book treats every service as an asset in the value chain: it must go through a *risk assessment* (what can go wrong and how badly) and a *risk treatment* (what is done about each risk) before it goes live. Planning for these in the initial design avoids rework later, rework that can even harm the service's maintainability. The design must follow the organisation's Solution Design Document, with any exception tracked and accepted by the enterprise architect and the security team. It must also state requirements for data integrity, confidentiality, availability and capacity, and give the components short, unique names that say what they are.
+The Initial design step asks for most of the security work. The book treats every service as an asset in the value chain: it must go through a *risk assessment* (what can go wrong and how badly) and a *risk treatment* (what is done about each risk) before it goes live. Planning for these in the initial design avoids rework later, rework that can even harm the service's maintainability. The design must follow the organisation's company-wide Solution Design Document, with any exception tracked and accepted by the enterprise architect and the security team. It must also state requirements for data integrity, confidentiality, availability and capacity, and give the components short, unique names that say what they are.
 
 Two remarks close the book's section:
 
 - When a service comes back through this process from the continuous improvement cycle, "initial design" becomes "improving the current design". A second pass over an existing service is the same process, which makes it a cycle and not a one-off project.
-- The documents written during design are the reference during implementation.
+- The documents written during design are the reference during implementation. The [next entry](service-design-and-transition-documents.md) lists them, with those of the service transition that follows.
 
 ## The same loop in a merge request workflow
 
