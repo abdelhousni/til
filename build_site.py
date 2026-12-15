@@ -8,6 +8,7 @@ import shutil
 import subprocess
 from datetime import datetime, timezone
 import sys
+from urllib.parse import urljoin
 from xml.sax.saxutils import escape
 
 root = pathlib.Path(__file__).parent.resolve()
@@ -266,6 +267,8 @@ FEED_TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
 # xml:base makes relative URLs inside an entry (cross-links, images)
 # resolve against the entry's own page, not against feed.atom at the site
 # root, where "nixos-wsl-install.png" would point at a file that isn't there.
+# Many feed readers ignore xml:base, though, so build_feed also makes every
+# link absolute (absolute_urls); xml:base stays for the readers that honour it.
 FEED_ENTRY_TEMPLATE = """<entry>
 <title>{title}</title>
 <link href="{url}"/>
@@ -684,6 +687,21 @@ def build_llms_txt(all_entries, topics, series_nav):
     return "\n".join(lines)
 
 
+# A real tag's href or src. In entry HTML, the "<" of a tag shown as text
+# (inline code, a Pygments block) is escaped as &lt;, so text never matches.
+TAG_RE = re.compile(r"<[a-zA-Z][^<>]*>")
+URL_ATTR_RE = re.compile(r'(\s(?:href|src)=")([^"]*)(")')
+
+
+def absolute_urls(html_body, base):
+    """Resolve every href and src in html_body against base, the entry's URL."""
+    def fix_attr(match):
+        url = html.unescape(match.group(2))
+        return match.group(1) + escape(urljoin(base, url), {'"': "&quot;"}) + match.group(3)
+
+    return TAG_RE.sub(lambda tag: URL_ATTR_RE.sub(fix_attr, tag.group(0)), html_body)
+
+
 def build_feed(entries, title=SITE_TITLE, path=""):
     # path is "" for the whole site, or "<topic>/" for a topic's own feed.
     # The site feed keeps its id on FEED_ID_BASE (see above); topic feeds
@@ -700,7 +718,7 @@ def build_feed(entries, title=SITE_TITLE, path=""):
             url=e["url"],
             id=FEED_ID_BASE + e["url"].removeprefix(SITE_URL),
             updated=e["last_modified"],
-            content=escape(e["html_body"]),
+            content=escape(absolute_urls(e["html_body"], e["url"])),
         )
         for e in entries
     )

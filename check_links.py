@@ -7,11 +7,15 @@ Unreachable external links only print a warning, since a third-party site
 being briefly down or blocking bots shouldn't fail CI. Pass --external to
 also check external links (skipped by default to keep local runs fast and
 offline-friendly).
+
+The Atom feeds are checked too: every link inside an entry must be
+absolute, and one that points at this site must reach a built file.
 """
 import pathlib
 import sys
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
 root = pathlib.Path(__file__).parent.resolve()
@@ -75,6 +79,50 @@ def check_internal(html_path, href):
     return None
 
 
+ATOM = "{http://www.w3.org/2005/Atom}"
+
+
+def check_feed(feed_path):
+    """Return the problems with the links inside one Atom feed's entries.
+
+    Each entry carries xml:base, so a relative link is valid Atom, but
+    many feed readers ignore xml:base and resolve it against the feed's
+    own URL: "what-is-terraform-opentofu-and-how-it-works.html" in a
+    terraform entry then opens /what-is-terraform-...html at the site
+    root, a 404. Hence the rule: absolute links only. An absolute link
+    to this site is then checked like an internal one.
+    """
+    errors = []
+    name = feed_path.relative_to(site)
+    tree = ET.parse(feed_path)
+    self_url = next(
+        link.get("href") for link in tree.getroot().findall(f"{ATOM}link") if link.get("rel") == "self"
+    )
+    # The site's base URL: the self link minus the feed's path under _site/.
+    base = self_url.removesuffix(str(name))
+    for entry in tree.getroot().findall(f"{ATOM}entry"):
+        content = entry.find(f"{ATOM}content")
+        if content is None or not content.text:
+            continue
+        collector = HrefCollector()
+        collector.feed(content.text)
+        for href in collector.hrefs + collector.link_hrefs:
+            if href.startswith("mailto:"):
+                continue
+            if not href.startswith(("http://", "https://")):
+                title = entry.findtext(f"{ATOM}title")
+                errors.append(f"{name}: relative link in entry \"{title}\" -> {href}")
+                continue
+            if href.startswith(base):
+                path = href.removeprefix(base).split("#")[0]
+                target = site / path
+                if path in ("", "/") or (target.is_dir() and (target / "index.html").exists()):
+                    continue
+                if not target.is_file():
+                    errors.append(f"{name}: broken link -> {href}")
+    return errors
+
+
 def check_external(url):
     request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "til-link-checker"})
     try:
@@ -123,6 +171,10 @@ def main():
             if error:
                 broken_internal.append(error)
 
+    feeds = sorted(site.rglob("feed.atom"))
+    for feed_path in feeds:
+        broken_internal.extend(check_feed(feed_path))
+
     for error in broken_internal:
         print(f"BROKEN: {error}")
 
@@ -136,7 +188,7 @@ def main():
         print(f"\n{len(broken_internal)} broken internal link(s) found.")
         sys.exit(1)
 
-    print(f"No broken internal links found ({len(html_files)} pages checked).")
+    print(f"No broken internal links found ({len(html_files)} pages and {len(feeds)} feeds checked).")
 
 
 if __name__ == "__main__":
