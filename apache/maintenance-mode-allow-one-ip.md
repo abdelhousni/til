@@ -1,63 +1,89 @@
 # A 503 maintenance page for everyone except your own IP, on current Apache
 
-Taking a site down for maintenance while still being able to browse it yourself needs three things working together, not one directive: a status code that means "temporarily unavailable" rather than "forbidden" or "not found," a way to serve a real page instead of Apache's plain-text default, and an exception for your own IP. Verified against Apache's current docs (stable is 2.4.68) rather than assumed, because two parts of the usual recipe depend on behavior that isn't obvious from reading the directives alone.
+Taking a site down for maintenance while you can still browse it takes three things together: a status code that says "temporarily unavailable", a real page instead of Apache's plain error text, and an exception for your own IP address. The usual recipe is a few lines of `mod_rewrite`, the Apache module that rewrites or refuses requests by rule. This entry explains each line, and fixes two side effects of the version often copied around.
 
 ## The recipe
+
+It goes in the site's `<VirtualHost>` block, and needs `mod_rewrite` and `mod_headers` enabled:
 
 ```apache
 RewriteEngine On
 
-# TEST-NET-3 (RFC 5737) stands in for a real IP here
+# 203.0.113.42 is a documentation address (RFC 5737): put your own IP here
 RewriteCond %{REMOTE_ADDR} !^203\.0\.113\.42$
-RewriteCond %{REQUEST_URI} !^/maintenance\.html$
+RewriteCond %{REQUEST_URI} !^/maintenance/
 RewriteRule ^ - [R=503,L]
 
-ErrorDocument 503 /maintenance.html
-Header always set Retry-After "3600"
+ErrorDocument 503 /maintenance/index.html
+Header always set Retry-After "3600" "expr=%{REQUEST_STATUS} == 503"
 ```
 
-Four lines, three of which depend on something worth understanding rather than copying.
+`ErrorDocument` names the page to send with a given status. `Retry-After` is the response header that tells a client, such as a search engine's crawler, how many seconds to wait before trying again.
 
-## Why `- [R=503,L]` actually returns 503, not a redirect to nowhere
+What each kind of request gets:
 
-`R` is documented as a *redirect* flag — it normally sends the browser to a new URL. Here the target is `-`, meaning "don't rewrite the path at all," which looks like it should conflict with "redirect." Per [`mod_rewrite`'s own flags documentation](https://httpd.apache.org/docs/2.4/rewrite/flags.html):
+| Request | Status | `Retry-After` | Content |
+|---|---|---|---|
+| a visitor, any path | 503 | 3600 | the maintenance page |
+| a visitor, `/maintenance/style.css` | 200 | none | the page's stylesheet |
+| your IP, any path | 200 | none | the site |
+
+## Why `- [R=503,L]` returns 503 and not a redirect
+
+`R` is documented as a *redirect* flag: it normally sends the browser to a new URL. Here the target is `-`, which means "don't change the path". Per [the `mod_rewrite` flags documentation](https://httpd.apache.org/docs/2.4/rewrite/flags.html):
 
 > The status code specified need not necessarily be a redirect (3xx) status code. However, if a status code is outside the redirect range (300-399) then the substitution string is dropped entirely, and rewriting is stopped as if the `L` were used.
 
-503 is outside 300–399, so the `-` is discarded and Apache just returns 503 directly, no redirect involved. `L` is technically redundant in this specific branch — the docs say it behaves "as if `L` were used" regardless — but keeping it explicit is the same reasoning `mod_rewrite`'s own `[F]` (403) and `[G]` (410) flags use, both documented with the identical `-` target and both described as having `L` "implied." There's no dedicated flag for 503 the way there is for 403/410, so `R=503` on a dropped substitution is the documented way to get the same effect.
+503 is outside 300-399, so Apache returns it directly. `L` ("last", stop rewriting) is redundant here, and only makes the intent visible. 403 and 410 have flags of their own, `[F]` and `[G]`; 503 has none, so `R=503` is the way to get it.
 
-## Why the second `RewriteCond` isn't optional
+## Why the maintenance directory is excluded
 
-Skip the `!^/maintenance\.html$` exclusion and the failure mode isn't "the maintenance page also 503s" — it's a loop. `ErrorDocument 503 /maintenance.html` triggers an *internal* request for `/maintenance.html`, which without the exclusion matches the same `RewriteRule` and gets turned into another 503, whose `ErrorDocument` triggers another internal request, and so on. Apache doesn't hang forever on this: [`LimitInternalRecursion`](https://httpd.apache.org/docs/2.4/mod/core.html#limitinternalrecursion) defaults to 10 and exists specifically to stop "the server from crashing when entering an infinite loop of internal redirects." Past that limit, the visitor gets a generic Apache error instead of the loop — closer to correct than a hang, but still not the maintenance page, and not obvious to debug from the outside since the misconfiguration and the symptom look unrelated.
+`ErrorDocument 503 /maintenance/index.html` makes Apache request that page internally. Without the second `RewriteCond`, that internal request matches the rule too and becomes another 503, which asks for the page again. Apache stops after ten rounds, the default of [`LimitInternalRecursion`](https://httpd.apache.org/docs/2.4/mod/core.html#limitinternalrecursion), and logs:
 
-## Why `Header` needs `always`, specifically here
+```text
+AH00124: Request exceeded the limit of 10 internal redirects due to probable configuration error.
+```
 
-Plain `Header set` only touches Apache's *onsuccess* header table — headers attached to a normal 2xx/3xx response. A 503 generated by `ErrorDocument` doesn't go through that table. Per [`mod_headers`' own directive docs](https://httpd.apache.org/docs/2.4/mod/mod_headers.html#header):
+The visitor still gets a 503, with Apache's default text and "Additionally, a 503 Service Unavailable error was encountered while trying to use an ErrorDocument to handle the request."
 
-> The difference between the two lists is that the headers contained in the latter are added to the response even on error, **and persisted across internal redirects (for example, `ErrorDocument` handlers)**.
-
-That's not incidental phrasing — `ErrorDocument` is the example the docs themselves give for why `always` exists. Without it, `Retry-After` silently never reaches the client: the page renders, the status is correctly 503, and nothing in the response looks broken unless you check response headers specifically.
+Many copies of this recipe exclude only one file, `!^/maintenance\.html$`. The page then works, but its own stylesheet and images are refused with a 503. Excluding a directory lets the page load what sits beside it.
 
 ```mermaid
 flowchart TD
-    REQ[Request arrives] --> IPCHK{REMOTE_ADDR is<br/>the allowed IP?}
+    REQ[Request arrives] --> IPCHK{REMOTE_ADDR is<br/>your IP?}
     IPCHK -->|Yes| SERVE[Site serves normally]
-    IPCHK -->|No| PATHCHK{Path is<br/>/maintenance.html?}
-    PATHCHK -->|Yes| SERVEPAGE[Serve the page directly<br/>-- no rule matches it]
-    PATHCHK -->|No| RULE["RewriteRule matches:<br/>R=503 drops the '-' substitution,<br/>status becomes 503, L stops rewriting"]
-    RULE --> ED["ErrorDocument 503 fires:<br/>internal request for /maintenance.html"]
+    IPCHK -->|No| PATHCHK{Path is under<br/>/maintenance/?}
+    PATHCHK -->|Yes| SERVEPAGE[File served, no rule matches]
+    PATHCHK -->|No| RULE["RewriteRule matches:<br/>status 503"]
+    RULE --> ED["ErrorDocument 503:<br/>internal request for<br/>/maintenance/index.html"]
     ED --> PATHCHK
-    RULE -.-> HDR["Header always set Retry-After<br/>-- survives the internal redirect above"]
 ```
 
-## One thing this doesn't handle: a proxy in front
+## Why `Header` has `always` and a condition
 
-`REMOTE_ADDR` is whatever TCP peer opened the connection to Apache. Behind Cloudflare, a load balancer, or any reverse proxy, that's the proxy's IP, not the visitor's — the allowlist would only ever match the proxy. `mod_remoteip` (trusting the proxy's own header, not the client-supplied `X-Forwarded-For`) is the fix, and it's a different, larger topic than this recipe.
+**The condition** keeps `Retry-After` on the 503 responses. Without `"expr=%{REQUEST_STATUS} == 503"`, Apache adds the header to every response, including the normal 200 pages your own IP gets and the maintenance page's stylesheet.
 
-## Where this lives in an Ansible-managed fleet
+**`always`** decides which of two internal tables the header goes in. Per [the `mod_headers` documentation](https://httpd.apache.org/docs/2.4/mod/mod_headers.html#header), headers in the `always` table "are added to the response even on error, and persisted across internal redirects (for example, ErrorDocument handlers)"; the default table, `onsuccess`, is for successful responses. Whether leaving `always` out loses the header depends on what `ErrorDocument` points to:
 
-The condition and the allowlisted IP are the only per-environment parts; everything else is identical across hosts. That maps directly onto a small Jinja template — `maintenance.conf.j2` with `{{ maintenance_allowed_ip }}` as a host or group variable — toggled into `conf-enabled/` by a single tagged task, rather than hand-editing vhost config on the box that actually needs the maintenance window.
+| `ErrorDocument 503` | `Header set` | `Header always set` |
+|---|---|---|
+| a page, `/maintenance/index.html` | sent | sent |
+| a text, `"Back soon"` | **missing** | sent |
 
-## Worth knowing, not worth reaching for by default
+With a page, the internal request that fetches it succeeds, and its `onsuccess` headers are sent. With a text there is no such request. `always` covers both.
 
-Apache 2.4 added `<RequireAny>`/`<RequireNone>` (`mod_authz_core`) as the modern way to express IP-based *access control*. It's not a substitute here: `Require` governs authorization and produces 403 on a mismatch, with no mechanism to attach a custom status code or trigger `ErrorDocument` for a "temporarily unavailable" response the way this recipe does. For blocking access outright, `Require` is the current idiom over `mod_rewrite` conditions; for a maintenance page specifically, the status code you want is 503, and 403 would say the wrong thing to search engines and monitoring alike.
+## Behind a proxy, `REMOTE_ADDR` is the proxy
+
+`REMOTE_ADDR` is the address that opened the connection to Apache. Behind Cloudflare, a load balancer or any reverse proxy (a server that receives the requests and passes them on), that's the proxy's address, so the exception for your own IP never matches. [`mod_remoteip`](https://httpd.apache.org/docs/2.4/mod/mod_remoteip.html) replaces it with the visitor's address, read from a header set by a proxy you declare as trusted.
+
+## Why not `Require ip`
+
+`Require` is Apache 2.4's own way to allow or refuse by IP address, but it's an *authorization* rule: a visitor it refuses gets 403 Forbidden. A 403 says the visitor isn't allowed, and a 503 says the site will be back, which is what crawlers and monitoring need to know during maintenance.
+
+## Sources
+
+- Apache HTTP Server 2.4: [rewrite flags](https://httpd.apache.org/docs/2.4/rewrite/flags.html), [`ErrorDocument` and `LimitInternalRecursion`](https://httpd.apache.org/docs/2.4/mod/core.html), [`Header`](https://httpd.apache.org/docs/2.4/mod/mod_headers.html#header), [expressions](https://httpd.apache.org/docs/2.4/expr.html), [`mod_remoteip`](https://httpd.apache.org/docs/2.4/mod/mod_remoteip.html), [`mod_authz_core`](https://httpd.apache.org/docs/2.4/mod/mod_authz_core.html).
+- [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html): the 503 status and `Retry-After`.
+- [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737): addresses reserved for documentation.
+
+*Run on 29 December 2026 with Apache 2.4.58 on Ubuntu 24.04, in a cloud container; the current release is 2.4.72. Not run: `mod_remoteip` and `Require`.*
