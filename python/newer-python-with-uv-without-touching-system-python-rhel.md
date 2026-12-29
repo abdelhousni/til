@@ -43,5 +43,7 @@ Older uv releases marked `--default` as experimental and needed `--preview`; uv 
 
 ## Sources
 
-- The [uv docs](https://docs.astral.sh/uv/) and `uv python install --help`. The behaviour above was checked with uv 0.11.21: the versioned `python3.13` in `~/.local/bin`, `--default` adding `python3`, and the refusal to replace an unmanaged `python3`.
+- The [uv docs](https://docs.astral.sh/uv/) and `uv python install --help`.
 - RHEL's default `~/.bashrc` (`dot-bashrc` in the CentOS Stream 9 and 10 `bash` package) prepends `~/.local/bin` and `~/bin` to `PATH`.
+
+*Run with uv 0.11.21: the versioned `python3.13` in `~/.local/bin`, `--default` adding `python3`, and the refusal to replace an unmanaged `python3`.*

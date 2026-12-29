@@ -92,4 +92,5 @@ On Linux, profiles and modules follow XDG: `~/.config/powershell/` and `~/.local
 
 - Microsoft Learn: install PowerShell 7 on [Windows](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows), [Debian](https://learn.microsoft.com/en-us/powershell/scripting/install/install-debian), [Ubuntu](https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu) and [RHEL](https://learn.microsoft.com/en-us/powershell/scripting/install/install-rhel), all current for 7.6.
 - The repository config packages (`config/debian/{12,13}`, `config/ubuntu/{22.04,24.04,26.04}` and `config/rhel/{8,9,10}`) all return HTTP 200 from packages.microsoft.com.
-- Ubuntu: the steps above ran in `ubuntu:22.04` and `ubuntu:24.04` containers on 2026-10-06 and installed PowerShell 7.6.6 with `$PSHOME` at `/opt/microsoft/powershell/7`. The Debian, RHEL and Windows installs weren't run here.
+
+*Run on 6 October 2026 in `ubuntu:22.04` and `ubuntu:24.04` containers: the Ubuntu steps, which installed PowerShell 7.6.6 with `$PSHOME` at `/opt/microsoft/powershell/7`. Not run: the Debian, RHEL and Windows installs.*

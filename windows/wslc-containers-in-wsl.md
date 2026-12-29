@@ -57,4 +57,5 @@ wslc image prune             # remove unused images
 ## Sources
 
 - Microsoft Learn: [Get started with containers on WSL](https://learn.microsoft.com/en-us/windows/wsl/tutorials/wsl-containers), from [MicrosoftDocs/wsl](https://github.com/MicrosoftDocs/wsl), fetched 2026-10-06.
-- Not tested: the commands come from that page, and `wslc` isn't available on Linux.
+
+*Not run: the commands follow Microsoft Learn's page, and `wslc` isn't available on Linux.*

@@ -75,7 +75,7 @@ helm upgrade --install desec-webhook oci://ghcr.io/pr0ton11/helm/cert-manager-de
   --version 0.1.7 --namespace cert-manager --set 'secretName={desec-token}' --wait
 ```
 
-In the lab, `helm` couldn't pull from `oci://` because of a broken Docker credential helper on the machine, so the chart was fetched anonymously from the ghcr.io registry API with `curl` and installed from the `.tgz`; the chart and values were the same.
+In the lab, `helm` couldn't pull from `oci://` because of a broken Docker credential helper on the machine ([cause, and the fix for Helm](../containers/docker-pull-error-getting-credentials-keyring-helper.md)), so the chart was fetched anonymously from the ghcr.io registry API with `curl` and installed from the `.tgz`; the chart and values were the same.
 
 **Why `dns01RecursiveNameservers`.** Before telling Let's Encrypt to look, cert-manager runs a *self-check*: it finds the zone's *authoritative* nameservers (deSEC's own) by asking a *recursive* resolver (the one that answers ordinary lookups, from the node's `/etc/resolv.conf` by default), then asks the authoritative servers whether the TXT record is there. This node resolved through NextDNS, a filtering resolver that rewrote some names of this zone to LAN addresses. Pointing the first step at public resolvers takes it out of the path. The self-check itself still goes to deSEC's servers, unless `--dns01-recursive-nameservers-only` is also set.
 
@@ -170,6 +170,5 @@ Nothing inside the cluster alerts on a failed renewal unless something like Prom
 - [`pr0ton11/cert-manager-desec-webhook`](https://github.com/pr0ton11/cert-manager-desec-webhook) 0.1.7, Apache-2.0.
 - Let's Encrypt docs: *Rate Limits* (5 duplicate certificates per 7 days), *Staging Environment*.
 - deSEC API docs: *Token Scoping: Policies*.
-- Run on 2026-10-31 with cert-manager v1.20.5 and the webhook 0.1.7, on Kubernetes 1.35.1 (RKE2): a server-side dry run of both charts first, then the staging certificate, then the production takeover, with the TXT record checked at `ns1.desec.io`.
 
-These commands ran from the owner's WSL machine against a single-node RKE2 cluster on Hyper-V, not in the cloud container where entries are usually drafted; the hostnames and namespace above stand in for the lab's real ones.
+*Run on 31 October 2026 with cert-manager v1.20.5 and the webhook 0.1.7 on Kubernetes 1.35.1, a single-node RKE2 cluster on Hyper-V, from the owner's WSL machine, not in a cloud container: a server-side dry run of both charts first, then the staging certificate, then the production takeover, with the TXT record checked at `ns1.desec.io`. The hostnames and namespace above stand in for the lab's real ones.*

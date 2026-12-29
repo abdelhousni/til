@@ -182,8 +182,6 @@ q 'prometheus_tsdb_storage_blocks_bytes + prometheus_tsdb_wal_storage_size_bytes
 
 No Grafana runs on this cluster, and the homelab's Grafana, on another cluster, can't reach this Prometheus: it has no external Service, its NetworkPolicy admits only a few pods of its own namespace, it has no authentication of its own, and the cluster has no ingress controller. Connecting them would mean exposing it behind authentication, pushing its samples to the other cluster's Prometheus (*remote write*), or running a second Grafana.
 
-The commands ran on the Proxmox RKE2 cluster, run by the owner from a workstation. The renders, the CRD size error and the field-manager behaviour were reproduced in a Linux cloud container, against a k3s v1.35.4 API server.
-
 ## Sources
 
 - kube-prometheus v0.19.0: [README](https://github.com/prometheus-operator/kube-prometheus/blob/v0.19.0/README.md) (compatibility table, the quickstart's `--server-side`), [`manifests/`](https://github.com/prometheus-operator/kube-prometheus/tree/v0.19.0/manifests) (the components, the `Prometheus` object's selectors, the `InfoInhibitor` rule in `kubePrometheus-prometheusRule.yaml`).
@@ -191,3 +189,5 @@ The commands ran on the Proxmox RKE2 cluster, run by the owner from a workstatio
 - Helm: [Custom Resource Definitions](https://helm.sh/docs/chart_best_practices/custom_resource_definitions/) (CRDs are never upgraded or deleted).
 - Kubernetes: [Server-Side Apply](https://kubernetes.io/docs/reference/using-api/server-side-apply/) (field managers, conflicts), [Resource metrics pipeline](https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/) (working set).
 - local-path-provisioner v0.0.37: [README](https://github.com/rancher/local-path-provisioner/blob/v0.0.37/README.md) (no capacity limit).
+
+*Run on the Proxmox RKE2 cluster, by the owner from a workstation. The renders, the CRD size error and the field-manager behaviour were reproduced in a Linux cloud container, against a k3s v1.35.4 API server.*

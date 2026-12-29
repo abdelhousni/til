@@ -130,4 +130,5 @@ The check is still a denylist: a program that neither list knows passes, and so 
 - The sudoers manual for sudo 1.9.17p2, `docs/sudoers.mdoc.in` in [sudo-project/sudo](https://github.com/sudo-project/sudo) at tag `v1.9.17p2`: *Preventing shell escapes* (including `noexec` and sudoedit), *Wildcards in command arguments*, and the `Cmnd_List` description for commands without arguments.
 - systemd 252, `man/common-variables.xml` in [systemd/systemd](https://github.com/systemd/systemd) at tag `v252`: `$SYSTEMD_PAGERSECURE`.
 - [GTFOBins](https://gtfobins.org/): `api.json` as published on 2026-10-01, and [GTFOBins/GTFOBins.github.io](https://github.com/GTFOBins/GTFOBins.github.io) at commit `acd5246` for its format (`_data/contexts.yml`, `_gtfobins/`).
-- Every result above came from a Rocky Linux 9.8 container (sudo 1.9.17p2, vim-enhanced 8.2.2637, systemd 252, less 590) on 2026-10-01, and from Ubuntu 24.04's sudo 1.9.15p5 and jq 1.7 for the check.
+
+*Run on 1 October 2026 with sudo 1.9.17p2, vim-enhanced 8.2.2637, systemd 252 and less 590, in a Rocky Linux 9.8 container, and with Ubuntu 24.04's sudo 1.9.15p5 and jq 1.7 for the check. Not run: the GitLab job on GitLab; its commands ran in the Rocky Linux container.*
