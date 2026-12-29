@@ -106,4 +106,4 @@ Use `kvm_intel` on an Intel CPU. On a Ryzen 7 5700X, `kvm_amd` loads and `/dev/k
 - [microsoft/WSL](https://github.com/microsoft/WSL) at `0ef985e`: `src/linux/init/main.cpp` (mount, overlay, layout fallback). Pull requests #41267, #41400 and #41904.
 - Configs compared by extracting the embedded `.config` (`CONFIG_IKCONFIG`) from both 6.18.54.1 `bzImage`s.
 
-_The build ran on a GitHub-hosted `ubuntu-latest` runner (about 35 minutes, 32 of them compiling); the boot and `modprobe` checks ran in WSL 3.0.5 on Windows 11, in Ubuntu 26.04 and NixOS._
+*Run on a GitHub-hosted `ubuntu-latest` runner for the build (about 35 minutes, 32 of them compiling), and with WSL 3.0.5 on Windows 11, in Ubuntu 26.04 and NixOS, for the boot and `modprobe` checks.*

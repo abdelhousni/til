@@ -85,7 +85,13 @@ def search_head(prefix):
     )
 
 
+# bundle-path="./" is resolved against pagefind-component-ui.js, which sits in
+# pagefind/ beside pagefind.js. Without it the component UI loads
+# /pagefind/pagefind.js from the root of the host, which is a 404 when the
+# site is served from a subdirectory such as abdelhousni.github.io/til/.
+# Result links then follow the bundle's location, so they get the /til/ too.
 SEARCH_UI = """<div class="search"><pagefind-modal-trigger></pagefind-modal-trigger></div>
+<pagefind-config bundle-path="./"></pagefind-config>
 <pagefind-modal></pagefind-modal>"""
 
 
@@ -173,7 +179,7 @@ INDEX_TEMPLATE = """<!doctype html>
 {translate_links}<p>Things I've learned, collected in <a href="https://github.com/abdelhousni/til">abdelhousni/til</a>. Site pattern and tooling adapted from <a href="https://github.com/simonw/til">simonw/til</a>.<br>
 <a href="https://www.linkedin.com/in/abdelhousni/"><img src="https://img.shields.io/badge/abdelhousni-0A66C2?style=flat&amp;logo=Linkedin&amp;logoColor=white&amp;labelColor=0A66C2" alt="LinkedIn Badge"></a>
 </p>
-<p>Entries are drafted with Claude Code, which also runs the commands they describe, usually in a Linux cloud container; I choose the topics, review and edit every entry, and publish it. Each entry says what was run and what wasn't.</p>
+<p>Entries are drafted with Claude Code, which also runs the commands they describe, usually in a Linux cloud container; I choose the topics, review and edit every entry, and publish it. Entries end with a line saying what was run and what wasn't; older ones may not have it yet.</p>
 <p>{count} TILs so far. <a href="feed.atom">Atom feed</a>.</p>
 </header>
 <main>
@@ -647,7 +653,8 @@ def build_llms_txt(all_entries, topics, series_nav):
         "",
         "Entries are drafted with Claude Code, which also runs the commands they describe, "
         "usually in a Linux cloud container; the author chooses the topics, reviews and "
-        "edits every entry, and publishes it. Each entry says what was run and what wasn't.",
+        "edits every entry, and publishes it. Entries end with a line saying what was run "
+        "and what wasn't; older ones may not have it yet.",
         "",
     ]
     for topic, rows, _ in sorted(topics, key=lambda t: t[0]):

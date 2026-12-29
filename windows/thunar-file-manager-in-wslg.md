@@ -85,8 +85,9 @@ On Ubuntu, the `chromium-browser` package is a stub that installs the Chromium *
 
 ## Sources
 
-- None of this was run on WSL, Windows, RHEL or NixOS. On 2026-10-15 the Ubuntu install and the `xdg-mime` commands ran in an Ubuntu 24.04 container, without a display. The NixOS and Home Manager options were checked against the module sources of nixpkgs and home-manager (`programs/thunar.nix`, `config/xdg/mime.nix`, `misc/xdg/mime-apps.nix`) and NixOS-WSL (`wsl-distro.nix`). The rest is from the documentation below.
 - [WSLg: run Linux GUI apps](https://learn.microsoft.com/windows/wsl/tutorials/gui-apps) (Microsoft Learn).
 - [Red Hat Enterprise Linux on WSL](https://access.redhat.com/articles/7115538), and [EPEL: getting started](https://docs.fedoraproject.org/en-US/epel/getting-started/).
 - `xdg-mime(1)` and the freedesktop.org [MIME applications associations](https://specifications.freedesktop.org/mime-apps-spec/latest/) specification.
 - NixOS options [`programs.thunar`](https://search.nixos.org/options?query=programs.thunar) and [`xdg.mime.defaultApplications`](https://search.nixos.org/options?query=xdg.mime.defaultApplications); Home Manager [`xdg.mimeApps`](https://nix-community.github.io/home-manager/options.xhtml#opt-xdg.mimeApps.enable).
+
+*Run on 15 October 2026 in an Ubuntu 24.04 container, without a display: the Ubuntu install and the `xdg-mime` commands. The NixOS and Home Manager options were checked against the module sources of nixpkgs and home-manager (`programs/thunar.nix`, `config/xdg/mime.nix`, `misc/xdg/mime-apps.nix`) and NixOS-WSL (`wsl-distro.nix`). The rest is from the documentation above. Not run: anything on WSL, Windows, RHEL or NixOS.*

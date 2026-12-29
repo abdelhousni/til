@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="title desc">
+<!--
+  The documents of a service, placed on the time line of Carcano's service
+  design and service transition processes. Used by
+  service-design-and-transition-documents.md.
+
+  Source: Marco Antonio Carcano, DevSecOps and DevOps for Linux: The
+  Foundations, chapter 2, Tables 2-2, 2-3 and 2-4 (pages 16 to 23), and the
+  testing report from his SDD template article on grimoire.carcano.ch.
+  The grouping of steps on the time line is this site's.
+
+  Dependencies: none. Plain SVG 1.1 written in a text editor: no script, no
+  external font, image or stylesheet, no generator. Shown with an <img> tag.
+
+  Layout: one column per group of steps, its centre given by the x of its
+  dotted guide line. Design columns at x 60, 155, 250, 345 and 440 (the go
+  or no-go gate), transition columns at x 570, 640, 710, 780, 850 and 935
+  (the go-live gate). Cards are 128 wide, centred on their column; cards in
+  the same row are at least 140 apart, so they never overlap. Rows start at
+  y 104 (bar), 146, 204, 262 and 322 (bar). Colours: blue for design
+  documents, green for transition documents, orange for one that spans both.
+
+  To edit: change the numbers below, then run make check-svg and look at it
+  in a browser. An XML comment can't contain two hyphens in a row.
+-->
+  <title id="title">The documents of a service, by time</title>
+  <desc id="desc">A time line in two stages. Service design: requirements, products and initial design, lab and live demo, WBS and estimate, then the go or no-go gate. Service transition, repeated for each environment: SLA or OLA and RACI, instance design and capacity, WOS and processes, automation and monitoring, training, then the go-live gate. Under it, each document sits where it is written. The Project Data Sheet runs from the start to the go or no-go. The High-Level Design Document, the Solution Design Document and the exceptions to company standards come with the initial design, the WBS Document after the demo. Risk assessment and treatment runs from the initial design to the go-live. In transition: SLA or OLA and RACI matrix, then the Solution Delivery Document or CMDB entries, the WOS, the service request and incident processes, the delivery automation and its documentation, the operating documentation and training, and a smoke test report before go-live. An arrow back to the start says that the next pass of continuous improvement amends these documents.</desc>
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="500" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#1a1a1a">
+
+    <!-- Stages -->
+    <rect x="20" y="10" width="460" height="28" rx="6" fill="#eef3fb"/>
+    <rect x="500" y="10" width="480" height="28" rx="6" fill="#eaf6f0"/>
+    <g font-size="14" font-weight="bold" text-anchor="middle">
+      <text x="250" y="29">Service design</text>
+      <text x="740" y="29">Service transition, once per environment</text>
+    </g>
+
+    <!-- Guide lines, one per column, behind the cards -->
+    <g stroke="#c9d1d9" stroke-width="1.5" stroke-dasharray="3 4">
+      <line x1="60" y1="96" x2="60" y2="356"/>
+      <line x1="155" y1="96" x2="155" y2="356"/>
+      <line x1="250" y1="96" x2="250" y2="356"/>
+      <line x1="345" y1="96" x2="345" y2="356"/>
+      <line x1="440" y1="96" x2="440" y2="356"/>
+      <line x1="570" y1="96" x2="570" y2="356"/>
+      <line x1="640" y1="96" x2="640" y2="356"/>
+      <line x1="710" y1="96" x2="710" y2="356"/>
+      <line x1="780" y1="96" x2="780" y2="356"/>
+      <line x1="850" y1="96" x2="850" y2="356"/>
+      <line x1="935" y1="96" x2="935" y2="356"/>
+    </g>
+
+    <!-- Steps, grouped -->
+    <g font-size="12" text-anchor="middle">
+      <text x="60" y="71">Requirements</text>
+      <text x="155" y="56">Products,</text>
+      <text x="155" y="71">initial design</text>
+      <text x="250" y="56">Lab,</text>
+      <text x="250" y="71">live demo</text>
+      <text x="345" y="56">WBS,</text>
+      <text x="345" y="71">estimate</text>
+      <text x="440" y="56" font-weight="bold">Go or</text>
+      <text x="440" y="71" font-weight="bold">no-go</text>
+      <text x="570" y="56">SLA or OLA,</text>
+      <text x="570" y="71">RACI</text>
+      <text x="640" y="56">Instance,</text>
+      <text x="640" y="71">capacity</text>
+      <text x="710" y="56">WOS,</text>
+      <text x="710" y="71">processes</text>
+      <text x="780" y="56">Automation,</text>
+      <text x="780" y="71">monitoring</text>
+      <text x="850" y="71">Training</text>
+      <text x="935" y="71" font-weight="bold">Go-live</text>
+    </g>
+
+    <!-- The time axis, with a dot per group of steps and a diamond per gate -->
+    <line x1="30" y1="88" x2="978" y2="88" stroke="#1a1a1a" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <g fill="#ffffff" stroke="#1a1a1a" stroke-width="2">
+      <circle cx="60" cy="88" r="5"/>
+      <circle cx="155" cy="88" r="5"/>
+      <circle cx="250" cy="88" r="5"/>
+      <circle cx="345" cy="88" r="5"/>
+      <circle cx="570" cy="88" r="5"/>
+      <circle cx="640" cy="88" r="5"/>
+      <circle cx="710" cy="88" r="5"/>
+      <circle cx="780" cy="88" r="5"/>
+      <circle cx="850" cy="88" r="5"/>
+    </g>
+    <path d="M440,79 L449,88 L440,97 L431,88 Z" fill="#1a1a1a"/>
+    <path d="M935,79 L944,88 L935,97 L926,88 Z" fill="#1a1a1a"/>
+
+    <!-- Design documents (blue) -->
+    <g fill="#dbe7fb" stroke="#3f63b8" stroke-width="1.5">
+      <rect x="40" y="104" width="405" height="30" rx="6"/>
+      <rect x="91" y="146" width="128" height="46" rx="6"/>
+      <rect x="281" y="146" width="128" height="46" rx="6"/>
+      <rect x="91" y="204" width="128" height="46" rx="6"/>
+      <rect x="91" y="262" width="128" height="46" rx="6"/>
+    </g>
+    <!-- Transition documents (green) -->
+    <g fill="#d4f0e4" stroke="#2f8a66" stroke-width="1.5">
+      <rect x="506" y="146" width="128" height="46" rx="6"/>
+      <rect x="646" y="146" width="128" height="46" rx="6"/>
+      <rect x="786" y="146" width="128" height="46" rx="6"/>
+      <rect x="506" y="204" width="128" height="46" rx="6"/>
+      <rect x="646" y="204" width="128" height="46" rx="6"/>
+      <rect x="576" y="262" width="128" height="46" rx="6"/>
+      <rect x="716" y="262" width="128" height="46" rx="6"/>
+      <rect x="880" y="262" width="110" height="46" rx="6"/>
+    </g>
+    <!-- Spanning both stages (orange) -->
+    <rect x="150" y="322" width="785" height="30" rx="6" fill="#fde3bd" stroke="#b07a1e" stroke-width="1.5"/>
+
+    <g font-size="12" text-anchor="middle">
+      <text x="242" y="123"><tspan font-weight="bold">Project Data Sheet (PDS)</tspan>: from the start to the go or no-go</text>
+      <text x="155" y="165">High-Level Design</text>
+      <text x="155" y="181">Document</text>
+      <text x="345" y="165">WBS Document</text>
+      <text x="345" y="181" font-size="11">who, how long, cost</text>
+      <text x="155" y="223">Solution Design</text>
+      <text x="155" y="239">Document</text>
+      <text x="155" y="281">Exceptions to</text>
+      <text x="155" y="297">company standards</text>
+
+      <text x="570" y="174">SLA or OLA</text>
+      <text x="710" y="165">Work Organizational</text>
+      <text x="710" y="181">Structure (WOS)</text>
+      <text x="850" y="165">Operating docs</text>
+      <text x="850" y="181">and training</text>
+      <text x="570" y="232">RACI matrix</text>
+      <text x="710" y="223">Service request and</text>
+      <text x="710" y="239">incident processes</text>
+      <text x="640" y="281">Solution Delivery</text>
+      <text x="640" y="297">Document or CMDB</text>
+      <text x="780" y="281">Delivery automation</text>
+      <text x="780" y="297">and its docs</text>
+      <text x="935" y="281">Smoke test</text>
+      <text x="935" y="297">report</text>
+
+      <text x="542" y="341"><tspan font-weight="bold">Risk assessment and treatment</tspan>: planned in the initial design, done before the go-live</text>
+    </g>
+
+    <!-- Continuous improvement: back to the start -->
+    <path d="M935,358 C935,384 915,394 890,394 L105,394 C80,394 60,384 60,364" fill="none" stroke="#1a1a1a" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <text x="497" y="414" font-size="12" font-style="italic" text-anchor="middle">Continuous improvement: the next pass amends these documents instead of rewriting them</text>
+
+    <!-- Legend -->
+    <g font-size="12">
+      <rect x="30" y="446" width="16" height="16" rx="3" fill="#dbe7fb" stroke="#3f63b8" stroke-width="1.5"/>
+      <text x="54" y="459">Design document</text>
+      <rect x="180" y="446" width="16" height="16" rx="3" fill="#d4f0e4" stroke="#2f8a66" stroke-width="1.5"/>
+      <text x="204" y="459">Transition document</text>
+      <rect x="350" y="446" width="16" height="16" rx="3" fill="#fde3bd" stroke="#b07a1e" stroke-width="1.5"/>
+      <text x="374" y="459">Spans design and transition</text>
+      <path d="M570,446 L578,454 L570,462 L562,454 Z" fill="#1a1a1a"/>
+      <text x="586" y="459">Decision gate</text>
+    </g>
+  </g>
+  <!-- Signature: the year is the year this drawing was made -->
+  <text x="990" y="490" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6e7781" text-anchor="end">© 2026 Abdellatif Housni · til.housni.eu</text>
+</svg>

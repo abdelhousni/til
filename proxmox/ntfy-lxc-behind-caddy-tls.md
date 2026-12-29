@@ -81,4 +81,5 @@ Expose only Caddy's ports; keep the LXC's port 80 reachable from the proxy alone
 
 - ntfy docs: [configuration](https://docs.ntfy.sh/config/) (`behind-proxy`, `auth-file`, `auth-default-access`, users, ACL and tokens, the Caddy example) and [installation](https://docs.ntfy.sh/install/) (the `ntfy` systemd service of the deb package).
 - Community Scripts [ntfy page](https://community-scripts.org/scripts/ntfy), 2026-10-06: port 80, `/etc/ntfy/server.yml`, Debian 13 default.
-- Tested on 2026-10-06 with `binwiederhier/ntfy:v2.28.0` and `caddy:2` containers on one Docker network: the table above. The `binwiederhier/ntfy` image has no `/var/lib/ntfy`, so the test mounted a volume there; the LXC install itself wasn't run here.
+
+*Run on 6 October 2026 with `binwiederhier/ntfy:v2.28.0` and `caddy:2` containers on one Docker network: the table above. The `binwiederhier/ntfy` image has no `/var/lib/ntfy`, so the test mounted a volume there. Not run: the LXC install itself.*

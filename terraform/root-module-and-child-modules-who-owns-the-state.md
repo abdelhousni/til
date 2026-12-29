@@ -167,4 +167,4 @@ flowchart LR
 
 Since each root has its own state, the split between roots decides what one `plan` or `apply` can touch. A root that creates a database server and a root that creates the servers that use it are planned, applied, locked and destroyed separately: a `destroy` in one can't reach the other. The price is that one root can't read the other's resources directly; it has to get what it needs some other way, such as a data source that queries the real API.
 
-Checked with OpenTofu 1.13.9.
+*Run with OpenTofu 1.13.9.*
