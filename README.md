@@ -294,7 +294,7 @@ make serve            # creates .venv, installs deps, builds, serves on :8000
 | `make venv` | create `.venv` and install `requirements.txt` |
 | `make build` | build the site and its search index into `_site/` |
 | `make serve` | build, then serve on `localhost:8000` (`make serve PORT=9000` to move it) |
-| `make check` | build + internal link check, fast |
+| `make check` | build + internal links, Mermaid and SVG checks, fast — every pull request runs it ([`check.yml`](.github/workflows/check.yml)) |
 | `make check-external` | build + external link check, slow — this one is the deploy gate |
 | `make readme` | regenerate the index in this README |
 | `make preflight` | everything CI runs, in CI's order |
