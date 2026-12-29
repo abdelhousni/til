@@ -75,7 +75,7 @@ helm upgrade --install desec-webhook oci://ghcr.io/pr0ton11/helm/cert-manager-de
   --version 0.1.7 --namespace cert-manager --set 'secretName={desec-token}' --wait
 ```
 
-In the lab, `helm` couldn't pull from `oci://` because of a broken Docker credential helper on the machine, so the chart was fetched anonymously from the ghcr.io registry API with `curl` and installed from the `.tgz`; the chart and values were the same.
+In the lab, `helm` couldn't pull from `oci://` because of a broken Docker credential helper on the machine ([cause, and the fix for Helm](../containers/docker-pull-error-getting-credentials-keyring-helper.md)), so the chart was fetched anonymously from the ghcr.io registry API with `curl` and installed from the `.tgz`; the chart and values were the same.
 
 **Why `dns01RecursiveNameservers`.** Before telling Let's Encrypt to look, cert-manager runs a *self-check*: it finds the zone's *authoritative* nameservers (deSEC's own) by asking a *recursive* resolver (the one that answers ordinary lookups, from the node's `/etc/resolv.conf` by default), then asks the authoritative servers whether the TXT record is there. This node resolved through NextDNS, a filtering resolver that rewrote some names of this zone to LAN addresses. Pointing the first step at public resolvers takes it out of the path. The self-check itself still goes to deSEC's servers, unless `--dns01-recursive-nameservers-only` is also set.
 

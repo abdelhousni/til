@@ -13,7 +13,7 @@ For a machine that only pulls public images, one placeholder entry in the config
 Before a pull, the `docker` command looks up credentials for the *registry*, the server that stores the images, even if there turn out to be none. They can live in two places:
 
 - **`~/.docker/config.json`**, under `auths`, encoded in base64. That is an encoding, not encryption: anyone who can read the file can decode it.
-- **A credential store**, such as a desktop *keyring*, a service that keeps passwords encrypted and unlocks them when you log in. Docker reaches it through a *credential helper*, a small program named `docker-credential-<name>`. The `credsStore` key in `config.json` names the one to use, and `credHelpers` can name one per registry.
+- **A credential store**, such as a desktop *keyring*, a service that keeps passwords encrypted and unlocks them when you log in. Docker reaches it through a *credential helper*, a small program named `docker-credential-<name>`. The `credsStore` key in `config.json` names the one to use, and `credHelpers` can name one per registry. (`keychain`, the script that [reuses one `ssh-agent` across shells](../ssh/reuse-one-ssh-agent-across-shells-with-keychain.md), is something else: it stores no passwords.)
 
 When `config.json` has none of `auths`, `credsStore` and `credHelpers`, the command chooses a store itself. On Linux:
 
@@ -155,6 +155,24 @@ To share a login, name the helper for that registry, then run `docker login regi
 
 This doesn't work for Docker Hub: Docker saves that login under `https://index.docker.io/v1/`, and Podman asks the helper for `docker.io`. Use `podman login docker.io` as well.
 
+### Helm needs the placeholder in two files
+
+[Helm](https://helm.sh/), the package manager for Kubernetes, can download its packages (*charts*) from a registry, at an `oci://` address. It then detects a helper the way Docker does, and stops with a shorter message:
+
+```text
+Error: GET "https://ghcr.io/v2/…/tags/list": Cannot autolaunch D-Bus without X11 $DISPLAY
+```
+
+Step 2 alone doesn't fix it. Helm looks in its own file, `~/.config/helm/registry/config.json`, then in Docker's, and runs the detection for each. Both need the placeholder. After step 2, if Helm's file doesn't exist (`helm env HELM_REGISTRY_CONFIG` prints its path):
+
+```bash
+mkdir -p ~/.config/helm/registry
+echo '{"auths": {"dummy.invalid": {}}}' > ~/.config/helm/registry/config.json
+chmod 600 ~/.config/helm/registry/config.json
+```
+
+If it exists, run the `jq` commands of step 2 on it.
+
 ## What doesn't work
 
 - **An empty configuration directory.** `DOCKER_CONFIG=/tmp/empty docker pull …` looks like a clean way around the helper, but an empty directory triggers the same detection and the same error.
@@ -166,6 +184,7 @@ This doesn't work for Docker Hub: Docker saves that login under `https://index.d
 - Docker CLI 29.10.2 source: [`default_store.go`](https://github.com/docker/cli/blob/v29.10.2/cli/config/credentials/default_store.go) and [`default_store_linux.go`](https://github.com/docker/cli/blob/v29.10.2/cli/config/credentials/default_store_linux.go) for the choice, [`config.go`](https://github.com/docker/cli/blob/v29.10.2/cli/config/config.go) (`LoadDefaultConfigFile`) for when it runs.
 - [`file.go`](https://github.com/docker/cli/blob/v29.10.2/cli/config/configfile/file.go) (`Save`) and [`file_unix.go`](https://github.com/docker/cli/blob/v29.10.2/cli/config/configfile/file_unix.go): `docker login` keeps the mode of an existing file.
 - [`containers-auth.json(5)`](https://github.com/containers/container-libs/blob/main/image/docs/containers-auth.json.5.md): the files Podman, Buildah and Skopeo read, and `credHelpers`. Their [`config.go`](https://github.com/containers/container-libs/blob/main/image/pkg/docker/config/config.go) never reads `credsStore`.
+- Helm 4.3.3 source: [`client.go`](https://github.com/helm/helm/blob/v4.3.3/pkg/registry/client.go) (`DetectDefaultNativeStore`) for the detection and the two files.
 - [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606): `.invalid` is reserved.
 
-*Run on 29 December 2026 with Docker 29.10.2 on Ubuntu 24.04, in a cloud container: both errors, step 2 with Docker Hub, and step 3 with a local registry and a GPG key without a passphrase. The Podman section ran there with Podman 4.9.3, Skopeo 1.13.3 and Docker Compose 5.8.1, against a local test registry that only checks the login; Buildah wasn't run. The error was first met on Ubuntu 26.04.1 LTS in WSL2, on the owner's machine.*
+*Run on 29 December 2026 with Docker 29.10.2 on Ubuntu 24.04, in a cloud container: both errors, step 2 with Docker Hub, and step 3 with a local registry and a GPG key without a passphrase. The Podman section ran there with Podman 4.9.3, Skopeo 1.13.3 and Docker Compose 5.8.1, against a local test registry that only checks the login; Buildah wasn't run. Helm 4.3.3 pulled a public chart from ghcr.io. The error was first met on Ubuntu 26.04.1 LTS in WSL2, on the owner's machine.*
