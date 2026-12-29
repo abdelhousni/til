@@ -48,4 +48,4 @@ Looking in `/etc/wsl.conf` for a WSLg setting doesn't help: it configures one di
 - [WSLg README](https://github.com/microsoft/wslg/blob/main/README.md): the system distro, `DISPLAY` and `WAYLAND_DISPLAY`, and `guiApplications=false`; fetched 2026-11-01.
 - Microsoft Learn, [Advanced settings configuration in WSL](https://learn.microsoft.com/windows/wsl/wsl-config): `guiApplications` and its default, fetched 2026-11-01.
 
-The error and the `.wslconfig` fix happened on Ubuntu 26.04.1 under WSL2 on Windows. They didn't run in the Linux cloud container where this entry was drafted, which has no WSLg.
+*Run on Ubuntu 26.04.1 under WSL2 on Windows: the error and the `.wslconfig` fix. Not in a cloud container, which has no WSLg.*

@@ -115,4 +115,4 @@ Both need a runner or cluster admin to change something. The Kaniko job above on
 
 If the build fails at random with `i/o timeout` while pulling the base image or packages, see [Building CI images on a flaky network](gitlab-ci-images-flaky-network.md).
 
-These pipelines were run on a GitLab runner on a private RKE2 (Kubernetes) node, not in the Linux cloud container where this entry was drafted.
+*Run on a GitLab runner on a private RKE2 (Kubernetes) node, not in a cloud container.*

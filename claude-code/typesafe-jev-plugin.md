@@ -67,10 +67,12 @@ There are three question types:
 
 Choice and score answers also carry a `confidence`, which the docs suggest using to send uncertain cases to a human. Python and JavaScript SDKs exist too.
 
-Not tested here, since that needs an API key. The request and response above are the examples from TypeSafe's API reference. Pricing, speed and model claims are TypeSafe's; check them against your own workload.
+Pricing, speed and model claims are TypeSafe's; check them against your own workload.
 
 ## Sources
 
 - [typesafe-ai/skills](https://github.com/typesafe-ai/skills): `.claude-plugin/marketplace.json`, `plugin.json` (v0.5.7), and `skills/typesafe-ai/SKILL.md`.
 - TypeSafe docs: [Agent skill](https://docs.typesafe.ai/agent-skill), [API reference](https://docs.typesafe.ai/api) and [Primitives](https://docs.typesafe.ai/primitives).
 - Code Newsletter: [The ultimate guide to building with Jev](https://codenewsletter.ai/p/the-ultimate-guide-to-building-with-jev).
+
+*Not run: the API needs a key, and the request and response follow TypeSafe's API reference.*

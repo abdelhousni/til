@@ -2,13 +2,13 @@
 
 Things I've learned, collected in [abdelhousni/til](https://github.com/abdelhousni/til). Site pattern and tooling adapted from [simonw/til](https://github.com/simonw/til).
 
-Entries are drafted with [Claude Code](https://claude.com/claude-code), which also runs the commands they describe, usually in a Linux cloud container; I choose the topics, review and edit every entry, and publish it. Each entry says what was run and what wasn't.
+Entries are drafted with [Claude Code](https://claude.com/claude-code), which also runs the commands they describe, usually in a Linux cloud container; I choose the topics, review and edit every entry, and publish it. Entries end with a line saying what was run and what wasn't; older ones may not have it yet.
 
 [![Linkedin Badge](https://img.shields.io/badge/abdelhousni-0A66C2?style=flat&logo=Linkedin&logoColor=white&labelColor=0A66C2&link=https://www.linkedin.com/in/abdelhousni/)](https://www.linkedin.com/in/abdelhousni/)
 
 Browse these TILs at https://til.housni.eu/
 
-<!-- count starts -->164<!-- count ends --> TILs so far. <a href="https://til.housni.eu/feed.atom">Atom feed here</a>.
+<!-- count starts -->177<!-- count ends --> TILs so far. <a href="https://til.housni.eu/feed.atom">Atom feed here</a>.
 
 <!-- index starts -->
 ## ansible
@@ -77,6 +77,7 @@ Browse these TILs at https://til.housni.eu/
 * [A playbook hangs at fact gathering or `service_facts`: find the blocking call, then bound it](https://til.housni.eu/ansible/playbook-hangs-at-fact-gathering-or-service-facts.html) - 2026-10-17
 * [Control node, runner, controller: who runs your Ansible, and how Tower became AWX and AAP](https://til.housni.eu/ansible/control-node-runner-controller-tower-awx-aap.html) - 2026-10-22
 * [Ansible controllers in 2026: AWX paused, AAP, Semaphore UI, or plain CI](https://til.housni.eu/ansible/ansible-controllers-2026-awx-aap-semaphore-ci.html) - 2026-10-22
+* [A first Ansible controller in one evening: Semaphore UI in one container, one playbook, one button](https://til.housni.eu/ansible/semaphore-ui-first-controller-one-container.html) - 2026-12-29
 
 ## github-pages
 
@@ -84,6 +85,7 @@ Browse these TILs at https://til.housni.eu/
 * [Adding an Atom feed and syntax highlighting to a static site build script](https://til.housni.eu/github-pages/atom-feed-and-syntax-highlighting.html) - 2026-09-05
 * [Rendering Mermaid diagrams in a Python-Markdown static site](https://til.housni.eu/github-pages/mermaid-diagrams-in-markdown.html) - 2026-09-12
 * [Hosting my own copy of Datasette Lite from a fork](https://til.housni.eu/github-pages/host-your-own-datasette-lite-from-a-fork.html) - 2026-10-08
+* [Adding Pagefind search to a static site built in Python](https://til.housni.eu/github-pages/pagefind-search-on-a-static-site-built-in-python.html) - 2026-11-30
 
 ## gitlab-ci
 
@@ -149,6 +151,7 @@ Browse these TILs at https://til.housni.eu/
 * [Deleting merged branches: GitHub's auto-delete, GitLab's equivalent, and the local clone](https://til.housni.eu/git/delete-merged-branches-github-gitlab-and-local.html) - 2026-10-28
 * [Conventional Commits: commit messages that tools can read](https://til.housni.eu/git/conventional-commits-messages-that-tools-can-read.html) - 2026-11-08
 * [`git config user.email` isn't the identity Git commits with: check `git var`](https://til.housni.eu/git/git-config-user-email-is-not-the-commit-identity.html) - 2026-11-08
+* [Signed commits shown as "Unverified" on GitHub: the signature is checked against the committer](https://til.housni.eu/git/unverified-commits-from-a-cloud-session.html) - 2026-11-30
 
 ## oauth2
 
@@ -171,6 +174,10 @@ Browse these TILs at https://til.housni.eu/
 * [RKE2 leaves its servers schedulable, so your workloads have been running on the control plane all along](https://til.housni.eu/kubernetes/rke2-node-scheduling-labels-taints-tolerations.html) - 2026-09-20
 * [A namespace on its own protects nothing: quotas, limit ranges, network policies and Pod Security do](https://til.housni.eu/kubernetes/namespaces-resourcequota-limitrange-rke2.html) - 2026-10-24
 * [A liveness probe restarts a container, a readiness probe only takes it out of the Service](https://til.housni.eu/kubernetes/liveness-readiness-startup-probes.html) - 2026-10-25
+* [How the lablabs.rke2 Ansible role upgrades an RKE2 cluster, node by node](https://til.housni.eu/kubernetes/rke2-upgrade-with-the-lablabs-rke2-role.html) - 2026-11-08
+* [Installing kube-prometheus on RKE2, one step at a time](https://til.housni.eu/kubernetes/kube-prometheus-on-rke2-step-by-step.html) - 2026-11-08
+* [Kustomize overlays: trimming an upstream release without editing it](https://til.housni.eu/kubernetes/kustomize-overlays-trimming-an-upstream-release.html) - 2026-11-08
+* [Two RKE2 kubeconfigs merge into one cluster: rename before you merge](https://til.housni.eu/kubernetes/merge-kubeconfig-rke2-default-names.html) - 2026-11-30
 
 ## packer
 
@@ -203,6 +210,7 @@ Browse these TILs at https://til.housni.eu/
 * [Sudo rules that hand out a root shell, and a CI check that refuses them](https://til.housni.eu/linux/sudo-rules-that-hand-out-a-root-shell.html) - 2026-10-01
 * [Changing when logrotate runs: the systemd timer, from the command line and with Ansible](https://til.housni.eu/linux/change-the-logrotate-timer-schedule.html) - 2026-10-15
 * [AppImage: "error loading libfuse.so.2" on recent Ubuntu](https://til.housni.eu/linux/appimage-libfuse2-error.html) - 2026-11-01
+* [Loadable modules for a custom WSL2 kernel: a `modules.vhdx` and one `.wslconfig` line](https://til.housni.eu/linux/wsl2-kernel-modules-vhdx.html) - 2026-11-10
 
 ## windows
 
@@ -247,11 +255,22 @@ Browse these TILs at https://til.housni.eu/
 
 * [DevOps and DevSecOps terminology: DORA metrics, CI/CD for Ansible, feature branches and GitOps](https://til.housni.eu/devops/devops-devsecops-dora-cicd-gitops-terminology.html) - 2026-10-24
 * [PDCA, the Deming cycle, as a DevSecOps service design process](https://til.housni.eu/devops/pdca-deming-wheel-applied-to-devsecops-work.html) - 2026-11-02
+* [The documents a service needs, by time and by stakeholder](https://til.housni.eu/devops/service-design-and-transition-documents.html) - 2026-12-04
 
 ## package-managers
 
 * [The package manager map: one portable environment for WSL2 and VMs, from apt to OCI images](https://til.housni.eu/package-managers/portable-environment-map-package-managers-to-images.html) - 2026-11-08
 * [apt, dnf and pacman side by side: one cheat sheet for Ubuntu 26.04, Fedora 45 and Arch](https://til.housni.eu/package-managers/apt-dnf-pacman-side-by-side-ubuntu-fedora-arch.html) - 2026-11-08
+* [Homebrew, Nix and pkgx: the same CLI tools on Ubuntu, Fedora and Arch](https://til.housni.eu/package-managers/homebrew-nix-pkgx-cross-distribution-cli-tools.html) - 2026-11-29
+
+## renovate
+
+* [Adding Renovate to a GitHub project: the hosted app, and the versions it can't see](https://til.housni.eu/renovate/adding-renovate-to-a-github-project.html) - 2026-11-08
+
+## containers
+
+* [Docker Swarm and Kubernetes side by side: the same concepts, two vocabularies](https://til.housni.eu/containers/docker-swarm-vs-kubernetes-cheat-sheet.html) - 2026-11-19
+* [`docker pull` of a public image fails with "error getting credentials": the CLI picked a keyring helper by itself](https://til.housni.eu/containers/docker-pull-error-getting-credentials-keyring-helper.html) - 2026-12-29
 <!-- index ends -->
 
 ---
@@ -259,6 +278,8 @@ Browse these TILs at https://til.housni.eu/
 ## Running the site locally
 
 The published site is built by [`.github/workflows/publish.yml`](.github/workflows/publish.yml) running three scripts and uploading `_site/`. The `Makefile` runs the same three, in the same order, so a clean `make preflight` locally means a clean deploy.
+
+Search runs in the reader's browser: after `build_site.py`, [Pagefind](https://pagefind.app/) (`python -m pagefind --site _site`, pinned in `requirements.txt`) indexes the entries and writes the index and its search UI into `_site/pagefind/`.
 
 ```bash
 git clone https://github.com/abdelhousni/til.git    # not --depth 1, see below
@@ -270,7 +291,7 @@ make serve            # creates .venv, installs deps, builds, serves on :8000
 | --- | --- |
 | `make help` | list these targets |
 | `make venv` | create `.venv` and install `requirements.txt` |
-| `make build` | build the site into `_site/` |
+| `make build` | build the site and its search index into `_site/` |
 | `make serve` | build, then serve on `localhost:8000` (`make serve PORT=9000` to move it) |
 | `make check` | build + internal link check, fast |
 | `make check-external` | build + external link check, slow — this one is the deploy gate |

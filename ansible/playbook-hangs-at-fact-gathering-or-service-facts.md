@@ -106,4 +106,4 @@ On AAP, a job template's **Timeout** field (also `timeout` in `/api/v2/job_templ
 - Ansible docs: [Playbook keywords](https://docs.ansible.com/ansible/latest/reference_appendices/playbooks_keywords.html) (`timeout`) and [Asynchronous actions and polling](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_async.html).
 - A Red Hat troubleshooting note on playbooks hanging at fact gathering and in `service_facts`, which lists the third-party scripts above.
 
-The `service_facts` hang, the diagnostic loop and both time limits ran against a stand-in init.d script on an Ubuntu container without systemd, with `connection: local`. Not run: the third-party scripts themselves, an LVM or mount hang in fact gathering, `systemd_service` checks on a systemd host, and AAP.
+*Run with ansible-core 2.21.5 on an Ubuntu container without systemd, with `connection: local` and a stand-in init.d script: the `service_facts` hang, the diagnostic loop and both time limits. Not run: the third-party scripts themselves, an LVM or mount hang in fact gathering, `systemd_service` checks on a systemd host, and AAP.*

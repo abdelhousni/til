@@ -66,4 +66,5 @@ A **new** store is created as PKCS12 since JDK 9 (JEP 229), even named `my-app-t
 ## Sources
 
 - OpenJDK: [JDK-8275253](https://bugs.openjdk.org/browse/JDK-8275253) (*Migrate cacerts from JKS to password-less PKCS12*, JDK 18) and [JDK-8044445](https://bugs.openjdk.org/browse/JDK-8044445) (*JEP 229: Create PKCS12 Keystores by Default*, JDK 9).
-- Tested on 2026-10-04: Temurin 17.0.20.1 and 21.0.12.1; Ubuntu 24.04 `openjdk-21-jre-headless` with `ca-certificates-java`; Fedora 44 `java-25-openjdk-headless` with `ca-certificates` 2026.2.90.
+
+*Run on 4 October 2026 with Temurin 17.0.20.1 and 21.0.12.1; Ubuntu 24.04 `openjdk-21-jre-headless` with `ca-certificates-java`; Fedora 44 `java-25-openjdk-headless` with `ca-certificates` 2026.2.90.*
