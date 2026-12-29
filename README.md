@@ -8,7 +8,7 @@ Entries are drafted with [Claude Code](https://claude.com/claude-code), which al
 
 Browse these TILs at https://til.housni.eu/
 
-<!-- count starts -->177<!-- count ends --> TILs so far. <a href="https://til.housni.eu/feed.atom">Atom feed here</a>.
+<!-- count starts -->178<!-- count ends --> TILs so far. <a href="https://til.housni.eu/feed.atom">Atom feed here</a>.
 
 <!-- index starts -->
 ## ansible
@@ -78,6 +78,7 @@ Browse these TILs at https://til.housni.eu/
 * [Control node, runner, controller: who runs your Ansible, and how Tower became AWX and AAP](https://til.housni.eu/ansible/control-node-runner-controller-tower-awx-aap.html) - 2026-10-22
 * [Ansible controllers in 2026: AWX paused, AAP, Semaphore UI, or plain CI](https://til.housni.eu/ansible/ansible-controllers-2026-awx-aap-semaphore-ci.html) - 2026-10-22
 * [A first Ansible controller in one evening: Semaphore UI in one container, one playbook, one button](https://til.housni.eu/ansible/semaphore-ui-first-controller-one-container.html) - 2026-12-29
+* [From a push to a run over SSH: Semaphore UI, GitLab, a schedule and a second user, roughly](https://til.housni.eu/ansible/semaphore-ui-gitlab-ssh-schedule-second-user.html) - 2026-12-29
 
 ## github-pages
 
