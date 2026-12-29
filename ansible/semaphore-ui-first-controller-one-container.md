@@ -117,5 +117,5 @@ It also has one user, one host that is the controller itself, and no credentials
 
 *Run on 29 December 2026 with Semaphore UI 2.20.26, on two kinds of machines:*
 
-- *The owner's, in WSL2: Ubuntu 26.04.1 LTS with Podman 5.7.0 and with Docker 29.10.2, and RHEL 9.9 with Podman 5.8.5. The short-name error first appeared there, with Podman.*
+- *The owner's, in WSL2: Ubuntu 26.04.1 LTS with Podman 5.7.0 and with Docker 29.10.2, RHEL 9.9 with Podman 5.8.5, and NixOS 26.05 with Podman 5.8.11. The short-name error first appeared there, with Podman.*
 - *A Linux cloud container, as root: Podman 4.9.3 and Docker 29.10.2. The table of tries and the screenshot come from there, with Podman.*
