@@ -1,46 +1,61 @@
 # Diagnosing "works in some browsers, fails in others" with a missing intermediate
 
-A site loads fine in one browser and fails TLS verification in another, or in `curl`, or in a Java client — the classic symptom of a server that sends its own certificate but not the intermediate CA certificate that vouches for it. Confirmed by building a real broken chain locally rather than describing the symptom secondhand.
+A site loads in one browser and fails TLS verification in another, in `curl` or in a Java client. The usual cause is a server that sends its own certificate without the intermediate one that vouches for it. This entry builds that broken chain locally, shows what `openssl` prints before and after the fix, and explains why some clients don't notice.
 
-## Pull the chain straight off the wire
+Three kinds of certificate make up a **chain**:
 
-```sh
-openssl s_client -showcerts -connect example.com:443 -servername example.com </dev/null
-```
+- The **leaf** is the site's own certificate, issued for its host name.
+- An **intermediate** belongs to the certificate authority (CA) and signs leaves. There can be more than one.
+- The **root** signs the intermediate. Clients don't receive it from the server: they already have it in their **trust store**, the list of root certificates the system or the browser trusts.
 
-`-servername` matters for the same SNI reason it does everywhere else on this site: without it, a server hosting multiple certificates might hand back its default one rather than the one for the host actually asked about. `-showcerts` is what makes this command useful for chain diagnosis specifically — without it, `s_client` only shows the leaf certificate, and an incomplete chain looks identical to a complete one at a glance.
+A client has to link the leaf to a root it trusts. If the server leaves the intermediate out, the client has to get it somewhere else, or fail.
 
-The line to check is at the bottom of the output:
-
-```text
-Verify return code: 0 (ok)
-```
-
-## What that line actually depends on — reproduced locally
-
-`Verify return code: 0` doesn't mean "the server's chain is complete" in the abstract — it means *this specific run, on this specific machine, could complete a chain to a trusted root using what the server sent plus what's already in the local trust store*. Those are different claims, and the gap between them is exactly why a broken chain can pass on one machine and fail on another.
-
-Built a throwaway 3-tier PKI (root → intermediate → leaf for `example.test`) to see the exact failure rather than assume it:
+## Look at what the server sends
 
 ```sh
-# Server configured to send ONLY the leaf certificate -- the actual bug
-openssl s_server -accept 14443 -cert leaf.crt -key leaf.key -naccept 1 -quiet &
-
-openssl s_client -showcerts -connect 127.0.0.1:14443 \
-  -servername example.test -CAfile root.crt </dev/null
+openssl s_client -connect example.com:443 -servername example.com </dev/null
 ```
 
+`-servername` sends the host name in the TLS handshake (SNI, *Server Name Indication*), so that a server with several certificates picks the right one. `</dev/null` closes the connection right after the handshake.
+
+Two parts of the output matter. The **certificate chain** lists what the server sent, numbered from the leaf, with the subject (`s:`) and the issuer (`i:`) of each. The **verify return code**, near the end, is the result on this machine:
+
 ```text
-Verification error: unable to verify the first certificate
+Certificate chain
+ 0 s:CN = example.test
+   i:CN = Test Intermediate CA
 ...
 Verify return code: 21 (unable to verify the first certificate)
 ```
 
-Adding the intermediate to what the server sends — nothing else changes, same root, same client — flips it:
+One entry, whose issuer isn't in the list: the intermediate is missing. The list is printed with or without `-showcerts`. That option adds the certificates themselves in PEM format, the `BEGIN CERTIFICATE` text blocks, which you need to save them (below).
+
+## The same server, before and after the fix
+
+With a throwaway root, intermediate and leaf for `example.test`, a server that sends only the leaf:
+
+```sh
+openssl s_server -accept 14443 -cert leaf.crt -key leaf.key -quiet &
+
+openssl s_client -connect 127.0.0.1:14443 \
+  -servername example.test -CAfile root.crt </dev/null
+```
+
+```text
+ 0 s:CN = example.test
+   i:CN = Test Intermediate CA
+Verification error: unable to verify the first certificate
+Verify return code: 21 (unable to verify the first certificate)
+```
+
+The same server with the intermediate added, and the same client:
 
 ```sh
 openssl s_server -accept 14444 -cert leaf.crt -key leaf.key \
-  -cert_chain inter.crt -naccept 1 -quiet &
+  -cert_chain inter.crt -quiet &
+
+openssl s_client -connect 127.0.0.1:14444 \
+  -servername example.test -CAfile root.crt </dev/null
 ```
 
 ```text
@@ -48,25 +63,29 @@ openssl s_server -accept 14444 -cert leaf.crt -key leaf.key \
    i:CN = Test Intermediate CA
  1 s:CN = Test Intermediate CA
    i:CN = Test Root CA
+Verification: OK
 Verify return code: 0 (ok)
 ```
 
-`-showcerts` numbers what the server actually transmitted, in order: index `0` is always the leaf, each following one certifies the one before it. The root is correctly absent from both runs — the server was never configured to send it, and shouldn't be; every client that would trust the chain at all already has the root, and sending it just wastes a handshake round trip.
+The root isn't in the list, and doesn't need to be: a client that trusts it already has it.
 
 ## Why "it works for me" doesn't settle it
 
-Code 21 above only happens because the test client's trust store had *just* the root and nothing else. A real machine's trust store sometimes already has a copy of the missing intermediate cached — from a previous connection to some other site signed by the same CA, or one some OS trust bundles ship directly — in which case the same broken server would verify fine there and nowhere else. Some browsers go further and actively fetch a missing intermediate over the network using the certificate's own Authority Information Access URL when the server didn't send one; `openssl s_client` does no such fetching — `-untrusted` (used below) only builds a chain from files handed to it explicitly, per [`openssl-verify`'s own documentation](https://www.openssl.org/docs/man3.0/man1/openssl-verify.html). That asymmetry is the actual mechanism behind "works in Chrome, fails in curl": it's not that Chrome is more lenient about incomplete chains, it's that some clients quietly complete the chain themselves and others don't. A clean `openssl s_client` run from a fresh machine or container — one that hasn't accumulated any cached intermediates — is a more reliable signal than checking from whatever machine happens to be sitting on your desk.
+`Verify return code: 0` doesn't say that the server's chain is complete. It says that this machine could build a chain from what the server sent *plus* what it already had. Against the broken server above, a client whose `-CAfile` holds the root and the intermediate also gets `0 (ok)`.
+
+That's what happens in the browser that "works". Some clients already have the intermediate: Firefox, for example, [downloads the known intermediates in advance](https://blog.mozilla.org/security/2020/11/13/preloading-intermediate-ca-certificates-into-firefox/). Others fetch it when it's missing, from the address the leaf gives in its *Authority Information Access* field ([RFC 5280](https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1)). `openssl s_client` did neither here: it failed until the server, or its own `-CAfile`, supplied the intermediate.
+
+So count the certificates in the list rather than trusting the return code:
 
 ```mermaid
 flowchart TD
-    SRV[Server sends its cert chain] --> COUNT{How many certs<br/>does -showcerts list?}
-    COUNT -->|Leaf only| RISK[Verifies only if this client<br/>already has the intermediate cached<br/>or fetches it itself]
-    COUNT -->|Leaf + intermediate| SAFE[Verifies on any client,<br/>cache or no cache]
-    RISK --> INCONSISTENT[Inconsistent across browsers,<br/>curl, and machines]
-    SAFE --> CONSISTENT[Consistent everywhere]
+    SRV[Server sends its certificates] --> COUNT{Is each issuer in the list,<br/>up to one signed by a root?}
+    COUNT -->|No: leaf only| RISK[Verifies only if the client has<br/>the intermediate or fetches it]
+    COUNT -->|Yes| SAFE[Verifies on every client<br/>that trusts the root]
+    RISK --> INCONSISTENT[Works in some browsers,<br/>fails in curl or Java]
 ```
 
-## Extracting and inspecting the chain
+## Save the chain and inspect it
 
 ```sh
 openssl s_client -showcerts -connect example.com:443 -servername example.com </dev/null 2>/dev/null \
@@ -75,8 +94,39 @@ openssl s_client -showcerts -connect example.com:443 -servername example.com </d
 openssl crl2pkcs7 -nocrl -certfile chain.pem | openssl pkcs7 -print_certs -noout
 ```
 
-`crl2pkcs7 -nocrl` repurposes a command built for a different job — bundling certificates alongside a CRL — to just bundle certificates, since `-nocrl` says there's no CRL to include. Piping into `pkcs7 -print_certs -noout` then prints subject and issuer for every certificate `chain.pem` contains, in order, which is the fastest way to confirm how many links are actually in what the server sent without opening each PEM block by hand. [The single-certificate version of this](openssl-checking-cert-dates-and-details.md) — `openssl x509 -noout -subject -issuer` on one cert at a time — is the right tool once it's the chain itself, not just the leaf, that needs a closer look.
+```text
+subject=CN = example.test
+issuer=CN = Test Intermediate CA
 
-## Fix it at the source, not in the browser
+subject=CN = Test Intermediate CA
+issuer=CN = Test Root CA
+```
 
-If the chain is incomplete, the fix is the server or load balancer configuration — usually a `fullchain.pem`/intermediate bundle setting, not a separate leaf-only cert file — never something to work around client-side. A client that happens to verify anyway is verifying by accident, not because the server is actually configured correctly.
+`openssl x509` reads only the first certificate of a file, hence the detour: `crl2pkcs7 -nocrl` wraps all of them in one PKCS#7 container (a format for bundles of certificates), and `pkcs7 -print_certs -noout` prints the subject and issuer of each. For the dates and host names of one certificate, see [the `openssl x509` entry](openssl-checking-cert-dates-and-details.md).
+
+To check that an intermediate file is the right one before installing it, give it to `openssl verify` as `-untrusted`, meaning "use this to build the chain, but don't trust it by itself":
+
+```sh
+openssl verify -CAfile root.crt leaf.crt
+openssl verify -CAfile root.crt -untrusted inter.crt leaf.crt
+```
+
+```text
+CN = example.test
+error 20 at 0 depth lookup: unable to get local issuer certificate
+error leaf.crt: verification failed
+leaf.crt: OK
+```
+
+## Fix it on the server
+
+The repair belongs in the configuration of the server or load balancer: point it at a file that holds the leaf followed by the intermediate, which Certbot, for example, calls `fullchain.pem`, instead of the leaf alone. Adding the intermediate to one client only fixes that client.
+
+## Sources
+
+- OpenSSL: [`s_client`](https://docs.openssl.org/3.0/man1/openssl-s_client/), [verification options](https://docs.openssl.org/3.0/man1/openssl-verification-options/) (`-untrusted`), [`crl2pkcs7`](https://docs.openssl.org/3.0/man1/openssl-crl2pkcs7/).
+- [RFC 5280, section 4.2.2.1](https://www.rfc-editor.org/rfc/rfc5280#section-4.2.2.1): Authority Information Access.
+- Mozilla: [Preloading Intermediate CA Certificates into Firefox](https://blog.mozilla.org/security/2020/11/13/preloading-intermediate-ca-certificates-into-firefox/).
+- Certbot: [where the certificates are](https://eff-certbot.readthedocs.io/en/stable/using.html#where-are-my-certificates).
+
+*Run on 29 December 2026 with OpenSSL 3.0.13 on Ubuntu 24.04, in a cloud container, with throwaway certificates on localhost. Not run: the `example.com` commands as written, browsers and Java.*
