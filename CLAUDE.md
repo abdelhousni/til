@@ -19,3 +19,209 @@ One thing to watch: the GitHub pull-request-creation tooling may append its own
 server-side, with the session ID substituted in, even when the body you wrote
 did not contain one. When that happens, edit the description afterwards to
 remove it — editing the body does not re-append it.
+
+## Commit authorship
+
+Commits are authored by the repository owner, with Claude credited in the
+`Co-Authored-By` trailer. Before the first commit in a session, check the
+identity Git will actually use:
+
+```bash
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+```
+
+The author must be `abdelhousni <23284113+abdelhousni@users.noreply.github.com>`.
+The cloud environment sets `GIT_AUTHOR_NAME` and `GIT_AUTHOR_EMAIL`, which
+override every git config file. `git config user.email` doesn't see them: it
+still prints `noreply@anthropic.com`, which the cloud session writes to
+`~/.gitconfig` at start, so don't go by it.
+
+The committer depends on where the commit is made:
+
+- **In a cloud session**: `Claude <noreply@anthropic.com>`, from that
+  `~/.gitconfig`. The session signs every commit with a key GitHub knows as
+  Claude's, and GitHub checks a signature against the committer. With the
+  owner as committer the commit shows as Unverified; with Claude it shows as
+  Verified. Don't set `GIT_COMMITTER_NAME` or `GIT_COMMITTER_EMAIL`, and if
+  the environment still sets them, unset them for the commit:
+  `env -u GIT_COMMITTER_NAME -u GIT_COMMITTER_EMAIL git commit ...`. See
+  `git/unverified-commits-from-a-cloud-session.md`.
+- **On the owner's machine**: the owner, like the author.
+
+If the author line shows another identity, such as
+`Claude <noreply@anthropic.com>`, the variables aren't set in this
+environment. In a cloud session, set the author only, so the committer stays
+the one that signs:
+
+```bash
+export GIT_AUTHOR_NAME="abdelhousni"
+export GIT_AUTHOR_EMAIL="23284113+abdelhousni@users.noreply.github.com"
+```
+
+Elsewhere, set the repository-local identity:
+
+```bash
+git config user.name "abdelhousni"
+git config user.email "23284113+abdelhousni@users.noreply.github.com"
+```
+
+Rewriting history afterwards to fix authorship means a force push, so get it
+right before committing.
+
+## Commit messages
+
+Commit messages and pull request titles follow
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+`type(scope): summary`, with `type` one of `feat`, `fix`, `docs`, `chore`,
+`refactor`, `test` or `ci`, and the topic directory as the optional scope,
+for example `docs(podman): add the podman compose socket entry` or
+`fix(ansible): define selectattr on first use`.
+
+## Merging
+
+Open pull requests, but do not merge them unless explicitly asked to in the
+current conversation. When asked, keep the merge method the PR needs: a merge
+commit for an upstream sync (a squash would drop the `-s ours` merge that
+records it), squash otherwise.
+
+## Writing TIL entries
+
+Explain every term the first time an entry relies on it. If another entry on
+this site already explains it, link there (a relative link such as
+`../terraform/what-is-terraform-opentofu-and-how-it-works.md`) instead of
+repeating it. If no entry does, define it in a sentence or a short list where
+it first appears. Don't leave a term that a reader new to the topic would
+have to look up elsewhere, and don't point to a later entry for a definition
+the current one needs.
+
+## Sources: current information, never memory
+
+Work from current online information. Before writing a version number, a
+command, an option, a file path, a URL, a maintainer or a feature, check it
+against a current source: run the command on the current release when the
+environment allows, otherwise read the official documentation or release
+notes. Don't write any of these from memory, even when it seems certain;
+release-day articles count as a lead, not a source (Ubuntu 26.04 coverage
+said apt 3.1, and 26.04.1 ships 3.2.0). Link the sources in the entry, and
+say when a source couldn't be reached.
+
+## Diagrams
+
+Draw a diagram in Mermaid first: a fenced `mermaid` block in the entry,
+parsed by `check_mermaid.mjs` in CI. Use a hand-written SVG file only for
+what Mermaid can't lay out, such as a picture with slopes, angles or shapes
+that aren't boxes and arrows. The first one is
+`devops/pdca-deming-wheel-on-a-slope.svg`.
+
+What each one depends on:
+
+| | Mermaid block | Hand-written SVG |
+|---|---|---|
+| In the reader's browser | JavaScript: `mermaid@11` loaded from cdn.jsdelivr.net when the page opens | nothing: a static file in an `<img>` tag, shown without JavaScript and in the Atom feed |
+| To build | nothing extra | nothing extra: `build_site.py` publishes image files beside the entry |
+| To check | Node 22, and `mermaid` and `jsdom` from `package-lock.json` (`make check-mermaid`) | Python's standard library (`make check-svg`, `check_svg.py`) |
+| To write | a text editor | a text editor; a browser to look at it |
+
+Rules for an SVG:
+
+- Put the file beside its entry, and show it in a `<figure>` with an `<img>`
+  tag that has `alt`, `width` and `height`, plus a `<figcaption>`.
+- Keep it self-contained: no script, no event handler, no external image,
+  font or stylesheet. A browser doesn't run or load these from an `<img>`
+  SVG anyway, so text uses the site's system font stack.
+- Give it a `<title>` and a `<desc>`, and start it with a comment that says
+  where the drawing comes from, what it depends on and how it was laid out.
+- Draw it yourself. Credit a picture that gave the idea in the caption,
+  but never copy the picture.
+- `make check-svg` must pass. A browser shows nothing for an SVG that isn't
+  well-formed XML, and two hyphens in a row inside an XML comment are
+  enough to break it.
+
+### Signing diagrams
+
+Every diagram on the site carries the line
+`© <year> Abdellatif Housni · til.housni.eu`, where `<year>` is the year
+the diagram was drawn. Don't update it later.
+
+- **Hand-written SVG**: put the line in the file itself, as a last
+  `<text>` element in the bottom-right corner (`text-anchor="end"`,
+  `font-size="11"`, `fill="#6e7781"`, the system font stack). Leave room
+  for it in the layout.
+- **Mermaid**: don't write it in the block. `build_site.py` adds it under
+  each rendered diagram (`diagram_signature`), using the year the entry
+  was created.
+- **Any other picture** (a screenshot, a PNG): sign it in a `title`
+  attribute on its `<img>`, shown as a tooltip on hover. Not in `alt`,
+  which screen readers read as the picture's description, and not in the
+  visible `<figcaption>`.
+
+## Authorship
+
+The site says once, on the homepage, in the README and in `llms.txt`, that
+entries are drafted with Claude Code, which runs their commands, usually in
+a Linux cloud container, and that the owner reviews, edits and publishes
+them. Keep that note true when the way entries are made changes.
+
+Two things are said entry by entry:
+
+- **What was run.** An entry whose commands were run ends with one italic
+  line, the last of its Markdown, after "Sources":
+
+  `*Run on <date> with <tools and versions> on <system>, in <place>. Not run: <what>.*`
+
+  - Write the date as `29 December 2026`. The place is the kind of machine:
+    a cloud container, the owner's WSL2, a Proxmox cluster.
+  - Drop "Not run" when everything ran. Add sentences when parts ran in
+    different places, or a list when there are several machines.
+  - When nothing was run, write `*Not run: the commands follow <source>.*`.
+  - An entry without commands, about a concept or a term, has no such line.
+  - State only what is known. Leave out a missing date or version, and never
+    add one to an older entry without running its commands again.
+  - Name the environment when a reader would assume another one (WSL,
+    Windows, macOS, a GUI, real hardware, an internal system).
+- **Opinions.** A recommendation or judgement ("prefer X", "skip Y",
+  "the best way") is the owner's to make. List each such sentence in the
+  pull request description, under "Opinions to confirm", so the owner can
+  keep, rewrite or drop it before merging. Facts and procedures don't need
+  this.
+
+## Decisions
+
+An entry explains how something works; it doesn't record which option was
+chosen. When a session chooses between options (a tool, an approach, a
+structure), record the decision as an ADR with the `adr` skill of the
+`toolkit` plugin, which says which private repository it goes in. Don't
+link those ADRs from entries: this repository is public.
+
+## Companion repositories
+
+Every series with a companion example repository (today
+abdelhousni/ansible-data-shaping-series and
+abdelhousni/ansible-inventory-series) keeps an `INDEX.md` at its root: a
+technique index that maps each problem to the feature that solves it and the
+file that runs it, with the pitfalls the examples record and the testing
+patterns worth reusing. The README points to it, and CI fails when an
+example directory has no row. A new series that gets a companion
+repository starts with the same `INDEX.md`, README pointer and CI check,
+and each new example adds its rows in the same pull request.
+
+Each companion repository also documents its local lab, so readers can
+reproduce the examples on their own machine: a "Local lab" section in the
+README (every tool, collection and role the examples need, the version
+tested, which examples need it, and the setup commands), and a
+`lab/check.sh` that reports anything missing and changes nothing. Test it
+from a fresh clone before opening the pull request: `lab/check.sh` passes
+after the documented setup, and every `run.sh` matches its `expected.txt`.
+A new series starts with both; an example that needs a new tool adds it to
+the table and to `lab/check.sh` in the same pull request.
+
+## Stay vanilla (strongly recommended)
+
+Use the stock, upstream tool and its defaults before anything else: stock VS
+Code with extensions from each tool's own vendor only (no VS Code fork such as
+Cursor or Antigravity), project configuration in the repository
+(`.devcontainer/`, `.vscode/`) rather than on the workstation, `kubectl`
+before any cluster UI, Claude Code as the only AI assistant, and upstream
+tools, roles and collections used as published, unpatched. Depart from this
+only when the stock tool can't do the job, and say why in the pull request.
