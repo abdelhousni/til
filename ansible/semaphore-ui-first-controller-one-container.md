@@ -46,7 +46,9 @@ podman run -d --name sem-toy -p 127.0.0.1:3000:3000 \
 - The `SEMAPHORE_ADMIN…` variables create the first account.
 - `-v "$PWD:/toy:ro"` shows the current directory inside the container as `/toy`, read-only.
 
-With Docker, replace `podman` with `docker`; the rest is the same. On a host where SELinux is enforcing, such as Fedora or RHEL, the container may be refused access to the directory. The `Z` option, `:ro,Z`, relabels it for the container ([`podman run`](https://docs.podman.io/en/latest/markdown/podman-run.1.html), `--volume`); that case wasn't tested here.
+With Docker, replace `podman` with `docker`; the rest is the same.
+
+*SELinux* is the Linux security module that Fedora and RHEL use to restrict what each process may access. Where it is active (`getenforce` prints `Enforcing`), it may refuse the container access to the directory. The `Z` option, `:ro,Z`, relabels the directory for this container ([`podman run`](https://docs.podman.io/en/latest/markdown/podman-run.1.html), `--volume`). On RHEL 9.9 in WSL2 (Linux on Windows), the toy ran with and without it; whether SELinux was enforcing there wasn't recorded, so that run doesn't show that `Z` is unnecessary elsewhere.
 
 ## Four things to fill in
 
@@ -113,4 +115,7 @@ The first and the last ones are the limits of the toy:
 
 It also has one user, one host that is the controller itself, and no credentials. A useful controller needs the opposite of each: a Git repository, remote hosts over SSH, keys, a schedule and more than one person.
 
-*Run on 29 December 2026 with Semaphore UI 2.20.26: with Podman 4.9.3 and Docker 29.10.2 in a Linux cloud container, as root, and with Podman on the owner's own machine, where the short-name error first appeared. The table of tries comes from the cloud container.*
+*Run on 29 December 2026 with Semaphore UI 2.20.26, on two kinds of machines:*
+
+- *The owner's, in WSL2: Ubuntu 26.04.1 LTS with Podman 5.7.0 and with Docker 29.10.2, and RHEL 9.9 with Podman 5.8.5. The short-name error first appeared there, with Podman.*
+- *A Linux cloud container, as root: Podman 4.9.3 and Docker 29.10.2. The table of tries and the screenshot come from there, with Podman.*
