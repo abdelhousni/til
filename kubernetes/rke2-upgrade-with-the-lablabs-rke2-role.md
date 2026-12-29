@@ -166,10 +166,10 @@ done
 
 Deleting the two jobs made RKE2's Helm controller create them again, and both charts deployed.
 
-The upgrades ran on the series' Proxmox cluster, three RHEL virtual machines, run by the owner. The role's code was read and its loop pattern tested in a Linux cloud container.
-
 ## Sources
 
 - RKE2: [Manual upgrades](https://docs.rke2.io/upgrades/manual) (servers first, one at a time; version skew; restart after the install script), [Helm add-ons](https://docs.rke2.io/add-ons/helm) (the manifests directory), and the [`rke2-server.service`](https://github.com/rancher/rke2/blob/master/bundle/lib/systemd/system/rke2-server.service) and [`rke2-agent.service`](https://github.com/rancher/rke2/blob/master/bundle/lib/systemd/system/rke2-agent.service) units (`KillMode`, `ExecStopPost`).
 - lablabs.rke2 1.54.0, the latest tag on 2026-11-08: [`tasks/main.yml`](https://github.com/lablabs/ansible-role-rke2/blob/1.54.0/tasks/main.yml) (the two rolling-restart loops), [`tasks/rke2.yml`](https://github.com/lablabs/ansible-role-rke2/blob/1.54.0/tasks/rke2.yml) (the version check, the downgrade check, the install script), [`tasks/rolling_restart.yml`](https://github.com/lablabs/ansible-role-rke2/blob/1.54.0/tasks/rolling_restart.yml) (one node's turn), [`defaults/main.yml`](https://github.com/lablabs/ansible-role-rke2/blob/1.54.0/defaults/main.yml) (the switches).
 - Kubernetes: [Version skew policy](https://kubernetes.io/releases/version-skew-policy/), [Versions in CustomResourceDefinitions](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/) (storage versions and the `storedVersions` patch).
+
+*Run on the series' Proxmox cluster, three RHEL virtual machines, by the owner: the upgrades. The role's code was read and its loop pattern tested in a Linux cloud container.*

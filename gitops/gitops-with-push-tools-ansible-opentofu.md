@@ -67,4 +67,4 @@ For OpenTofu there is also a way to meet all four principles: the [Tofu Controll
 
 Most of this series builds the second, because Ansible and OpenTofu are push tools. The scheduled runs that bring it closer to the first are left for a later part.
 
-The `ansible-pull` runs ran in the Semaphore UI 2.19.17 container of the companion repository's lab, against GitLab CE 19.5.1; nothing else in this entry was run.
+*Run with GitLab CE 19.5.1, in the Semaphore UI 2.19.17 container of the companion repository's lab: the `ansible-pull` runs. Not run: anything else in this entry.*

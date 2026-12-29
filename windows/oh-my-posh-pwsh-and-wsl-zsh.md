@@ -105,4 +105,5 @@ With Oh My Zsh, leave `ZSH_THEME=""` and put the `eval` line after `source $ZSH/
 - Oh My Posh docs:
   - [Windows](https://ohmyposh.dev/docs/installation/windows) and [Linux](https://ohmyposh.dev/docs/installation/linux) installation;
   - [prompt setup](https://ohmyposh.dev/docs/installation/prompt) and [fonts](https://ohmyposh.dev/docs/installation/fonts).
-- Tested with `oh-my-posh print primary`, and through the zsh and pwsh init scripts, with the config above.
+
+*Run with the config above: `oh-my-posh print primary`, and the zsh and pwsh init scripts.*

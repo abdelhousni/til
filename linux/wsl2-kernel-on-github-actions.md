@@ -104,4 +104,5 @@ A v3 kernel also won't boot on a CPU without those instructions. `/lib64/ld-linu
   - `arch/x86/Kconfig.cpu` (`X86_NATIVE_CPU`).
 - Microsoft Learn: [the `kernel` setting in .wslconfig](https://learn.microsoft.com/en-us/windows/wsl/wsl-config).
 - [microsoft/WSL](https://github.com/microsoft/WSL): the WSL Settings app, `src/windows/wslsettings/Views/Settings/DeveloperPage.xaml` and its strings in `localization/strings/en-US/Resources.resw`.
-- The build and both failures above were reproduced locally with GCC 15.3.
+
+*Run locally with GCC 15.3: the build and both failures above.*

@@ -169,4 +169,4 @@ await context.route(/goatcounter\.com\/count/, (route) => {
 
 Both counts miss readers whose ad blocker blocks `gc.zgo.at`, and neither sees a translation made by the browser itself, which doesn't change the URL.
 
-The commands and browser tests ran in headless Chromium, a browser without a window, driven by Playwright in a Linux cloud container. Chrome's, Edge's and Firefox's own translation features weren't tried; no screen reader was tested; and how GoatCounter's dashboard displays the `?_x_tr_` paths wasn't checked.
+*Run in headless Chromium, a browser without a window, driven by Playwright in a Linux cloud container. Not run: Chrome's, Edge's and Firefox's own translation features, a screen reader, and how GoatCounter's dashboard displays the `?_x_tr_` paths.*
