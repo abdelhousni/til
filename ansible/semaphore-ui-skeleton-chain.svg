@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" aria-labelledby="title desc">
+<!--
+  The skeleton chain: a push to GitLab, a schedule or a second user makes
+  Semaphore UI run a playbook on a host over SSH. Used by
+  semaphore-ui-gitlab-ssh-schedule-second-user.md.
+
+  Source: this site's own lab, as described in the entry.
+
+  Dependencies: none. Plain SVG 1.1 written in a text editor: no script, no
+  external font, image or stylesheet, no generator. Shown with an <img> tag.
+
+  Layout: people in the left column (x 20 to 170), the Podman network as a
+  dashed frame (x 220 to 840). In it, gitlab above sem-skel (both start at
+  x 250) and target1 to the right (x 660). Numbers 1 to 3 mark the three
+  ways to start a run. Colours: orange for people and triggers, purple for
+  GitLab, blue for Semaphore UI, green for the target.
+
+  To edit: change the numbers below, then run make check-svg and look at it
+  in a browser. An XML comment can't contain two hyphens in a row.
+-->
+  <title id="title">The skeleton chain, from a push to a run over SSH</title>
+  <desc id="desc">Three containers share a Podman network named skeleton: gitlab, which holds the project toy, sem-skel, which is Semaphore UI, and target1, an SSH server. You push to gitlab. Every minute, sem-skel looks for a new commit in gitlab, using the key named gitlab. sem-skel runs the playbook on target1 over SSH, using the key named target. Three things start a run: 1, a new commit found; 2, the schedule inside sem-skel; 3, the user Second, who presses Run.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/>
+    </marker>
+  </defs>
+  <rect width="860" height="430" fill="#ffffff"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1a1a1a">
+    <rect x="220" y="30" width="620" height="365" rx="10" fill="#f6f8fa" stroke="#6e7781" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="826" y="54" text-anchor="end" fill="#57606a">Podman network: skeleton</text>
+
+    <g stroke-width="1.5">
+      <rect x="20" y="75" width="150" height="70" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+      <rect x="20" y="275" width="150" height="70" rx="8" fill="#fff1e5" stroke="#bc4c00"/>
+      <rect x="250" y="70" width="230" height="80" rx="8" fill="#fbefff" stroke="#8250df"/>
+      <rect x="250" y="240" width="230" height="135" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+      <rect x="660" y="265" width="155" height="85" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+    </g>
+
+    <g text-anchor="middle">
+      <text x="95" y="105" font-weight="600">You</text>
+      <text x="95" y="127">git push</text>
+      <text x="95" y="305" font-weight="600">Second</text>
+      <text x="95" y="327">presses Run</text>
+      <text x="365" y="103" font-weight="600">gitlab</text>
+      <text x="365" y="127">project root/toy</text>
+      <text x="365" y="268" font-weight="600">sem-skel (Semaphore UI)</text>
+      <text x="365" y="292">template + inventory + keys</text>
+      <text x="737" y="301" font-weight="600">target1</text>
+      <text x="737" y="325">SSH server, Python</text>
+    </g>
+
+    <g>
+      <rect x="275" y="312" width="180" height="42" rx="6" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+      <text x="380" y="338" text-anchor="middle">schedule (cron)</text>
+    </g>
+
+    <g fill="none" stroke="#1a1a1a" stroke-width="1.8" marker-end="url(#arrow)">
+      <path d="M170,110 L248,110"/>
+      <path d="M365,240 L365,152"/>
+      <path d="M170,310 L248,310"/>
+      <path d="M480,307 L658,307"/>
+    </g>
+
+    <text x="395" y="187">every minute: a new commit?</text>
+    <text x="395" y="208" fill="#57606a">SSH, key: gitlab</text>
+    <text x="569" y="292" text-anchor="middle">runs the playbook</text>
+    <text x="569" y="329" text-anchor="middle" fill="#57606a">SSH, key: target</text>
+
+    <g font-weight="700" text-anchor="middle" fill="#ffffff">
+      <circle cx="342" cy="195" r="11" fill="#bc4c00"/><text x="342" y="200">1</text>
+      <circle cx="293" cy="333" r="11" fill="#bc4c00"/><text x="293" y="338">2</text>
+      <circle cx="195" cy="288" r="11" fill="#bc4c00"/><text x="195" y="293">3</text>
+    </g>
+  </g>
+  <!-- Signature: the year is the year this drawing was made -->
+  <text x="850" y="419" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6e7781" text-anchor="end">© 2026 Abdellatif Housni · til.housni.eu</text>
+</svg>
