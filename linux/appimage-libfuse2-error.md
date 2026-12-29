@@ -93,4 +93,5 @@ If the AppImage then starts but no window opens under WSL2, with `Missing X serv
 - AppImage docs, [I get some errors related to something called "FUSE"](https://docs.appimage.org/user-guide/troubleshooting/fuse.html) (FUSE 2 alongside FUSE 3, the `libfuse2t64` rename, extract-and-run), from [AppImage/docs.appimage.org](https://github.com/AppImage/docs.appimage.org), fetched 2026-11-01.
 - [AppImage/type2-runtime README](https://github.com/AppImage/type2-runtime/blob/main/README.md): the statically linked runtime, fetched 2026-11-01.
 - Homebrew's [`headlamp` cask](https://github.com/Homebrew/homebrew-cask/blob/main/Casks/h/headlamp.rb), version 0.46.0.
-- The package facts (`libfuse2t64` replacing `libfuse2`, `fuse3` breaking `fuse`, the `ldconfig -p` output) were checked with apt on Ubuntu 24.04 in the Linux cloud container where this entry was drafted. The Headlamp install, the runtime check and the error happened on Ubuntu 26.04.1 under WSL2; the AppImage itself didn't run in the container.
+
+*Run on Ubuntu 26.04.1 under WSL2: the Headlamp install, the runtime check and the error. The package facts (`libfuse2t64` replacing `libfuse2`, `fuse3` breaking `fuse`, the `ldconfig -p` output) were checked with apt on Ubuntu 24.04, in a Linux cloud container. Not run there: the AppImage itself.*

@@ -178,6 +178,7 @@ sd   : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0 
 
 ## Sources
 
-- What was run: Ubuntu 24.04 with systemd 255 and logrotate 3.21.0, in a privileged Docker container booted with systemd as PID 1. The playbook ran with ansible-core 2.21.5 over the `community.docker.docker` connection (community.docker 5.4.0), as root without `become`, because the container has no `sudo`. Other distributions and real servers weren't tested.
 - `man systemd.timer`, `man systemd.time` and `man systemd.unit` (the drop-in section).
 - [`ansible.builtin.systemd_service`](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/systemd_service_module.html).
+
+*Run with systemd 255 and logrotate 3.21.0 on Ubuntu 24.04, in a privileged Docker container booted with systemd as PID 1. The playbook ran with ansible-core 2.21.5 over the `community.docker.docker` connection (community.docker 5.4.0), as root without `become`, because the container has no `sudo`. Not run: other distributions and real servers.*

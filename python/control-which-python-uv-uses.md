@@ -108,4 +108,4 @@ uv python install --default 3.13
 
 That adds `python` and `python3` links in `~/.local/bin`. Nothing under `/usr/bin` changes; whether your shell finds them first depends on `~/.local/bin` coming before those directories in `PATH`.
 
-The uv commands ran in a Linux cloud container with uv 0.13, except `uv python install --default`, `uv python upgrade` and `uv python uninstall`, whose options were only checked in `uv help`.
+*Run with uv 0.13, in a Linux cloud container. Not run: `uv python install --default`, `uv python upgrade` and `uv python uninstall`, whose options were only checked in `uv help`.*

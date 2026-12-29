@@ -71,4 +71,5 @@ Proxmox VE has its own ACME client (Datacenter, ACME). It reuses acme.sh's DNS p
 - Let's Encrypt, *Challenge Types*: HTTP-01 can't issue wildcard certificates, DNS-01 can.
 - Proxmox VE admin guide, *Certificate Management*: the ACME client reuses acme.sh DNS plugins, `desec` among them.
 - deSEC API docs: *Manage Tokens*, *Token Scoping: Policies*, *TLS Certificates with Let's Encrypt* (acme.sh among supported clients).
-- Tested on 2026-10-06: the image above builds with Caddy v2.11.7 and lists `dns.providers.desec`; `caddy validate` accepts the Caddyfile; against Let's Encrypt staging with a placeholder domain and an invalid token, Caddy reached deSEC's API and got the 401 above. A real issuance needs a deSEC account and wasn't run here; neither were the token policies nor the Proxmox ACME client.
+
+*Run on 6 October 2026 with Caddy v2.11.7: the image above builds and lists `dns.providers.desec`; `caddy validate` accepts the Caddyfile; against Let's Encrypt staging with a placeholder domain and an invalid token, Caddy reached deSEC's API and got the 401 above. Not run: a real issuance, which needs a deSEC account, the token policies, and the Proxmox ACME client.*

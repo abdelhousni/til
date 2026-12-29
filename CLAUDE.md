@@ -163,12 +163,23 @@ entries are drafted with Claude Code, which runs their commands, usually in
 a Linux cloud container, and that the owner reviews, edits and publishes
 them. Keep that note true when the way entries are made changes.
 
-Two cases go further, entry by entry:
+Two things are said entry by entry:
 
-- **Where it ran matters.** When the entry is about an environment the
-  commands didn't run in (WSL, Windows, macOS, a GUI, real hardware, an
-  internal system) and a reader would assume they did, end the entry with
-  one line naming where the commands ran and where they didn't.
+- **What was run.** An entry whose commands were run ends with one italic
+  line, the last of its Markdown, after "Sources":
+
+  `*Run on <date> with <tools and versions> on <system>, in <place>. Not run: <what>.*`
+
+  - Write the date as `29 December 2026`. The place is the kind of machine:
+    a cloud container, the owner's WSL2, a Proxmox cluster.
+  - Drop "Not run" when everything ran. Add sentences when parts ran in
+    different places, or a list when there are several machines.
+  - When nothing was run, write `*Not run: the commands follow <source>.*`.
+  - An entry without commands, about a concept or a term, has no such line.
+  - State only what is known. Leave out a missing date or version, and never
+    add one to an older entry without running its commands again.
+  - Name the environment when a reader would assume another one (WSL,
+    Windows, macOS, a GUI, real hardware, an internal system).
 - **Opinions.** A recommendation or judgement ("prefer X", "skip Y",
   "the best way") is the owner's to make. List each such sentence in the
   pull request description, under "Opinions to confirm", so the owner can

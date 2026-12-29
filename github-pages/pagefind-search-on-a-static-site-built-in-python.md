@@ -159,4 +159,4 @@ In headless Chromium (Playwright 1.56), on an entry: the dialog opened on a clic
 - [Pagefind releases](https://github.com/Pagefind/pagefind/releases) and [`pagefind` on PyPI](https://pypi.org/project/pagefind/): version 1.6.0.
 - The change itself: [abdelhousni/til#241](https://github.com/abdelhousni/til/pull/241).
 
-Everything above ran in a Linux container with Python 3.13.18 and Pagefind 1.6.0, against a local copy of the site. The subdirectory case was tested locally, not on `github.io`.
+*Run with Python 3.13.18 and Pagefind 1.6.0 on a local copy of the site, in a Linux container. Not run: the subdirectory case on `github.io`, which was tested locally.*

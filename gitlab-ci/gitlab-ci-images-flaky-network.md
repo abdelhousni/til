@@ -56,4 +56,4 @@ Rebuilding and pushing the same tag is harmless, so retrying costs nothing but t
 
 Both of these are workarounds. If the network can't be fixed, the durable option is a pull-through cache (a registry mirror) on a host that can reach Docker Hub, configured as a mirror for the cluster's container runtime and for the image builder.
 
-These commands were run against a GitLab runner on a private RKE2 (Kubernetes) node, not in the Linux cloud container where this entry was drafted.
+*Run on a GitLab runner on a private RKE2 (Kubernetes) node, not in a cloud container.*
