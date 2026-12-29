@@ -1,6 +1,6 @@
 # The HorizontalPodAutoscaler scales on an average, and it can't see a quota
 
-Seventeenth entry in the RKE2/Kubernetes series. So far every Deployment has run the number of replicas someone typed. The *HorizontalPodAutoscaler* (HPA) changes that number on its own, from a measurement. This entry runs one on RKE2 v1.36.4 under real CPU load, and watches how fast it scales up, how slowly it scales down, and two cases where its numbers say one thing and the cluster another.
+Eighteenth entry in the RKE2/Kubernetes series. So far every Deployment has run the number of replicas someone typed. The *HorizontalPodAutoscaler* (HPA) changes that number on its own, from a measurement. This entry runs one on RKE2 v1.36.4 under real CPU load, and watches how fast it scales up, how slowly it scales down, and two cases where its numbers say one thing and the cluster another.
 
 ## Two autoscalers, two different things to add
 
@@ -132,7 +132,7 @@ burner-6cb89cc99b-r8vn5   301m         7Mi
 burner-6cb89cc99b-wcqrd   0m           0Mi
 ```
 
-One Pod is at 301% of its request, five are idle. `resource-consumer` burns the CPU inside whichever Pod received the request, for its whole duration. One request started 10 minutes of work on one Pod, and the five new replicas couldn't take any of it. 301m spread over six requests of 100m averages 50%. To the HPA that's on target. `Utilization` is an average over the Pods, so it only reflects load the Service can spread. Work that sticks to one Pod (a long-running job, a pinned session, a queue consumer holding a lock) scales the replica count without lowering anyone's load.
+One Pod is at 301% of its request, five are idle. `resource-consumer` burns the CPU inside whichever Pod received the request, for its whole duration. One request started 10 minutes of work on one Pod, and the five new replicas couldn't take any of it. 301m spread over six requests of 100m averages 50%. To the HPA that's on target. `Utilization` is an average over the Pods, so it only reflects load the Service can spread. In this test, work that stayed on one Pod raised the replica count without lowering that Pod's load.
 
 ## Scaling down waits five minutes
 
@@ -196,10 +196,15 @@ ScalingLimited=False DesiredWithinRange: the desired count is within the accepta
 Error creating: pods "burner-6cb89cc99b-wqrgv" is forbidden: exceeded quota: pods, requested: pods=1, used: pods=3, limited: pods=3
 ```
 
-The CPU stays above target and nothing more can be added. When `READY` stays below `REPLICAS` on an autoscaled Deployment, the reason is in the ReplicaSet's events or in Pods stuck `Pending`, not in the HPA.
+The CPU stays above target and nothing more can be added. When `READY` stays below `REPLICAS` on an autoscaled Deployment, look first at the ReplicaSet's events and at the Pods themselves (stuck `Pending`, or slow to become ready): the HPA's own conditions looked healthy here.
 
 ## Where this series goes next
 
 Installing RKE2 without internet access: the air-gapped install, with its images loaded from a tarball or a private registry.
 
-These commands ran on a single-node RKE2 v1.36.4 cluster inside a Docker container in a cloud sandbox, not on the Proxmox homelab the earlier entries used.
+## Sources
+
+- Kubernetes: [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/) (the formula, the 15-second period, the 10% tolerance, the 5-minute scale-down window) and [Node Autoscaling](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/) (the Cluster Autoscaler).
+- [`resource-consumer`](https://github.com/kubernetes/kubernetes/tree/master/test/images/resource-consumer), the test image, in the Kubernetes repository.
+
+*Run with RKE2 v1.36.4 on a single node, in a Docker container in a cloud sandbox, not on the Proxmox homelab the earlier entries used. Not run: the Cluster Autoscaler.*
