@@ -110,8 +110,6 @@ $ git check-ignore -v --no-index .gitignore
 
 Both make `git status` quiet, and Git's documentation warns against using either this way: "This does not work as expected, since Git may still check working tree files against the index when performing certain operations. In general, Git does not provide a way to ignore changes to tracked files". Commands such as `pull` or `merge` may still write the file. The alternative it suggests is a committed sample, such as `cfg.ini.example`, that each user copies to an ignored name and edits.
 
-Tested with Git 2.43.0 in scratch repositories with their own `HOME`.
-
 ## Sources
 
 - [`gitignore(5)`](https://git-scm.com/docs/gitignore): the order of precedence, which file each kind of pattern goes in, the default of `core.excludesFile`, and `foo/` not matching a symbolic link.
@@ -122,3 +120,5 @@ Tested with Git 2.43.0 in scratch repositories with their own `HOME`.
 - [`ansible-inventory`](https://docs.ansible.com/projects/ansible/latest/cli/ansible-inventory.html): `--list` and `--yaml`.
 - Terraform: [override files](https://developer.hashicorp.com/terraform/language/files/override) and [`terraform plan -out`](https://developer.hashicorp.com/terraform/cli/commands/plan).
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/): `XDG_CONFIG_HOME`.
+
+*Run on 29 December 2026 with Git 2.43.0 on Ubuntu 24.04, in a cloud container, in a scratch repository. Not run: ansible-navigator and Terraform; the names of the files they create come from their documentation.*
