@@ -81,7 +81,7 @@ Two terms used in the table:
 | `apt`, `dnf`, `pacman` | Operating system | yes | none built in | only by repository snapshot | its own distribution only | yes |
 | Homebrew | CLI tools | once, to install it | `Brewfile` | weak | all three | yes |
 | Nix | anything | once, to install it | `flake.nix` | `flake.lock` | all three | yes |
-| `pkgx` | CLI tools | no | per project | partial | all three | yes |
+| `pkgx` | CLI tools | once, to install it | `pkgx.yaml`, per project | version ranges, no lockfile | all three | not checked |
 | Flatpak | desktop applications | no, with per-user installs | a scripted list | by commit | all three | through WSLg |
 | Snap | applications and CLI tools | yes | a scripted list | by channel | Ubuntu-first | needs systemd |
 | AppImage | desktop applications | no | none | the file is the version | all three | through WSLg |
@@ -132,4 +132,4 @@ The inner layers are the same on WSL2 and on a VM. Only the steps that create an
 9. The full lifecycle as code on WSL2 and VMs, from `make up` to `make down`
 10. Baking the environment: one OCI image for WSL, VMs and containers
 
-This entry is an overview: no commands were run for it. The WSL commands it lists need Windows, and each later entry says where its own commands ran.
+*Not run: this entry is an overview. The WSL commands it lists need Windows, and each later entry says where its own commands ran.*

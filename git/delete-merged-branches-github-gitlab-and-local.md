@@ -155,8 +155,6 @@ done
 
 `git merge-tree --write-tree` needs Git 2.38 or later. `git cherry main feature-squash`, the usual "is this already upstream?" check, doesn't help here: it compares commits one by one, and after a squash it marked both of the branch's commits as missing (`+`), although their changes were on `main`.
 
-The local commands ran with Git 2.43 in scratch repositories: a branch merged with a merge commit, one squash-merged, one still open, and one squash-merged branch that received a commit afterwards (kept, as expected). The `gh` and `glab` commands weren't run against GitHub or GitLab; they come from the documentation and `gh`'s source listed below. The two server-side loops ran against stand-ins for `gh` and `glab` that return the documented JSON, which checked their logic: an unchanged branch is deleted, a reused one kept, a deleted one skipped.
-
 ## Sources
 
 - GitHub documentation: [Managing the automatic deletion of branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches) and [Deleting and restoring branches in a pull request](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/deleting-and-restoring-branches-in-a-pull-request).
@@ -164,3 +162,5 @@ The local commands ran with Git 2.43 in scratch repositories: a branch merged wi
 - GitLab documentation: [Merge requests, Delete the source branch](https://docs.gitlab.com/user/project/merge_requests/#delete-the-source-branch), [Delete merged branches](https://docs.gitlab.com/user/project/repository/branches/#delete-merged-branches), [Branches API](https://docs.gitlab.com/api/branches/), [Projects API](https://docs.gitlab.com/api/projects/) (`remove_source_branch_after_merge`) and [Squash and merge](https://docs.gitlab.com/user/project/merge_requests/squash_and_merge/).
 - `glab` documentation: [`glab api`](https://docs.gitlab.com/cli/api/), [`glab mr list`](https://docs.gitlab.com/cli/mr/list/) and [`glab mr merge`](https://docs.gitlab.com/cli/mr/merge/).
 - Git documentation: [git-fetch](https://git-scm.com/docs/git-fetch) (`--prune`, `fetch.prune`), [git-branch](https://git-scm.com/docs/git-branch), [git-merge-tree](https://git-scm.com/docs/git-merge-tree) and [git-cherry](https://git-scm.com/docs/git-cherry).
+
+*Run with Git 2.43 in scratch repositories: a branch merged with a merge commit, one squash-merged, one still open, and one squash-merged branch that received a commit afterwards (kept, as expected). The two server-side loops ran against stand-ins for `gh` and `glab` that return the documented JSON, which checked their logic: an unchanged branch is deleted, a reused one kept, a deleted one skipped. Not run: the `gh` and `glab` commands against GitHub or GitLab, which come from the documentation and `gh`'s source listed above.*

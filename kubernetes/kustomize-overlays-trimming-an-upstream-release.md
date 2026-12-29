@@ -204,8 +204,6 @@ The homelab runs kube-prometheus on a second cluster, a single-node GitLab lab, 
 
 Against v0.18.0's 131 objects, the lab's overlay renders 82: the same deletions, minus the 20 dashboards it keeps. Each overlay reads only its own release, so one cluster can move to a new kube-prometheus without the other: the guarded `test` operations say at build time whether the new release still fits.
 
-The renders and the failing `test` ran with kubectl v1.37.1 in a Linux cloud container, against v0.19.0 and, for the GitLab lab's overlay, v0.18.0; the same counts came out on the owner's workstation, and the overlays were applied to the two clusters.
-
 ## Sources
 
 - Kustomize: [Kustomization reference](https://kubectl.docs.kubernetes.io/references/kustomize/), [`patches`](https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/patches/) (targets, anchored regular expressions, kind and name left untouched, custom resources), [`examples/loadHttp`](https://github.com/kubernetes-sigs/kustomize/blob/master/examples/loadHttp/kustomization.yaml) and [`examples/inlinePatch.md`](https://github.com/kubernetes-sigs/kustomize/blob/master/examples/inlinePatch.md) (`$patch: delete`).
@@ -213,3 +211,5 @@ The renders and the failing `test` ran with kubectl v1.37.1 in a Linux cloud con
 - [RFC 6902](https://www.rfc-editor.org/rfc/rfc6902), JavaScript Object Notation (JSON) Patch: `add`, `replace`, `remove`, `test`, and errors ending the patch.
 - Grafana chart, grafana-community 14.2.0: `values.yaml` (`sidecar.dashboards.label: grafana_dashboard`, `labelValue: ""`), read with `helm show values`.
 - kube-prometheus v0.19.0: [`kustomization.yaml`](https://github.com/prometheus-operator/kube-prometheus/blob/v0.19.0/kustomization.yaml), [Customizing Kube-Prometheus](https://github.com/prometheus-operator/kube-prometheus/blob/v0.19.0/docs/customizing.md) (jsonnet), `manifests/prometheus-prometheus.yaml` and `manifests/alertmanager-alertmanager.yaml` (replicas, resources), and the `Prometheus` CRD (`retention` default). kube-prometheus [v0.18.0](https://github.com/prometheus-operator/kube-prometheus/tree/v0.18.0) for the GitLab lab's overlay.
+
+*Run with kubectl v1.37.1 in a Linux cloud container: the renders and the failing `test`, against v0.19.0 and, for the GitLab lab's overlay, v0.18.0. The same counts came out on the owner's workstation, and the overlays were applied to the two clusters.*

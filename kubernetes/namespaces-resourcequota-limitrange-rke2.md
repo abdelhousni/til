@@ -258,4 +258,4 @@ All five are namespaced objects, and nothing so far stops a user of `team-b` fro
 
 Liveness probes: how the kubelet decides a container that is running is no longer working, and restarts it.
 
-These commands ran on a single-node RKE2 v1.36.4 cluster inside a Docker container in a cloud sandbox, not on the Proxmox homelab the earlier entries used.
+*Run with RKE2 v1.36.4 on a single-node cluster inside a Docker container, in a cloud sandbox, not on the Proxmox homelab the earlier entries used.*
