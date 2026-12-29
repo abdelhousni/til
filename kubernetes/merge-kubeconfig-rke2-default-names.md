@@ -145,4 +145,4 @@ The merge keeps the first file's `current-context`, so `kubectl` still talks to 
 
 Autoscaling with the HorizontalPodAutoscaler, as announced at the end of [the probes entry](liveness-readiness-startup-probes.md).
 
-These commands ran with kubectl v1.37.2 (the current stable release on 2026-11-08) on Linux against kubeconfig files written to match RKE2's format; no cluster was contacted, `write-kubeconfig-name` wasn't run on an RKE2 node, and the Windows `;` separator wasn't tried.
+*Run with kubectl v1.37.2 (the current stable release on 8 November 2026) on Linux, against kubeconfig files written to match RKE2's format; no cluster was contacted. Not run: `write-kubeconfig-name` on an RKE2 node, and the Windows `;` separator.*

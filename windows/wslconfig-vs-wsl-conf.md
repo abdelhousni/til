@@ -68,4 +68,5 @@ appendWindowsPath=false
 ## Sources
 
 - Microsoft Learn, [Advanced settings configuration in WSL](https://learn.microsoft.com/windows/wsl/wsl-config), from [MicrosoftDocs/WSL](https://github.com/MicrosoftDocs/WSL) (`WSL/wsl-config.md`), fetched 2026-11-01.
-- The examples are the files from a working Ubuntu 26.04.1 setup under WSL2. Nothing here ran in the Linux cloud container where this entry was drafted, which isn't WSL.
+
+*Run on Ubuntu 26.04.1 under WSL2, a working setup whose files are the examples above, not in a cloud container, which isn't WSL.*

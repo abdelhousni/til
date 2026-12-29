@@ -16,4 +16,4 @@ A token is an access token or API key generated in the user profile; `-T` makes 
 
 A `413 Request Entity Too Large` outside the UI comes from in front of Artifactory, not from it: a reverse proxy's body limit, such as nginx's `client_max_body_size`, or a load balancer's timeout on a long upload. Raise it there; the CLI's chunked upload also helps, since each request stays small.
 
-*The commands weren't run against an Artifactory instance; they follow the JFrog REST API and CLI documentation.*
+*Not run: the commands follow the JFrog REST API and CLI documentation.*

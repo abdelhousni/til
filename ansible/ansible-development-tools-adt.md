@@ -89,4 +89,5 @@ Its CI checks all three on every push:
 - [ADT documentation](https://ansible.readthedocs.io/projects/dev-tools/), and the `ansible-dev-tools` 26.9.0 metadata on PyPI (`requires_python`, `requires_dist`).
 - Red Hat AAP 2.5 docs, [Installing Ansible development tools](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.5/html/developing_automation_content/installing-devtools) (the `dnf` commands).
 - ansible-core support dates: Ansible's [release and maintenance](https://docs.ansible.com/projects/ansible/latest/reference_appendices/release_and_maintenance.html) page.
-- Tested with uv 0.12.20: `adt --version`, the per-Python resolutions, the navigator runs, and `adt server --help`.
+
+*Run with uv 0.12.20: `adt --version`, the per-Python resolutions, the navigator runs, and `adt server --help`.*

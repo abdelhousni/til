@@ -170,6 +170,5 @@ Nothing inside the cluster alerts on a failed renewal unless something like Prom
 - [`pr0ton11/cert-manager-desec-webhook`](https://github.com/pr0ton11/cert-manager-desec-webhook) 0.1.7, Apache-2.0.
 - Let's Encrypt docs: *Rate Limits* (5 duplicate certificates per 7 days), *Staging Environment*.
 - deSEC API docs: *Token Scoping: Policies*.
-- Run on 2026-10-31 with cert-manager v1.20.5 and the webhook 0.1.7, on Kubernetes 1.35.1 (RKE2): a server-side dry run of both charts first, then the staging certificate, then the production takeover, with the TXT record checked at `ns1.desec.io`.
 
-These commands ran from the owner's WSL machine against a single-node RKE2 cluster on Hyper-V, not in the cloud container where entries are usually drafted; the hostnames and namespace above stand in for the lab's real ones.
+*Run on 31 October 2026 with cert-manager v1.20.5 and the webhook 0.1.7 on Kubernetes 1.35.1, a single-node RKE2 cluster on Hyper-V, from the owner's WSL machine, not in a cloud container: a server-side dry run of both charts first, then the staging certificate, then the production takeover, with the TXT record checked at `ns1.desec.io`. The hostnames and namespace above stand in for the lab's real ones.*

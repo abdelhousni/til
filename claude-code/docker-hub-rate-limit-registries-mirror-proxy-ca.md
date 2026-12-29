@@ -87,4 +87,6 @@ docker run --rm --network host -e HTTPS_PROXY -e https_proxy \
 - ECR Public has its own monthly data cap for anonymous pulls.
 - Behind an inspecting proxy, containers need the proxy's CA in their own trust store, plus the host network and the proxy variables.
 
-Everything here ran in a Claude Code cloud session with Docker 29.9.2, on 7 and 8 November 2026. The proxy and its CA are specific to that environment. On a workstation or a CI runner, the registry part applies but the CA part usually doesn't.
+The proxy and its CA are specific to that environment. On a workstation or a CI runner, the registry part applies but the CA part usually doesn't.
+
+*Run on 7 and 8 November 2026 with Docker 29.9.2, in a Claude Code cloud session.*

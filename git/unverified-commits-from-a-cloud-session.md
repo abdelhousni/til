@@ -113,4 +113,4 @@ One thing can't be checked from inside the session: `git log --show-signature` f
 - [`git-config(1)`](https://git-scm.com/docs/git-config): `commit.gpgSign`, `gpg.format`, `gpg.ssh.program`, `user.signingKey`.
 - [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web), "Security and isolation": where the signing keys are. It doesn't say which identity the key belongs to; the three API answers above are the evidence for that.
 
-Commands ran with Git 2.43.0 in a Claude Code cloud session on 2026-11-23. I didn't test a commit signed on my own machine.
+*Run on 23 November 2026 with Git 2.43.0, in a Claude Code cloud session. Not run: a commit signed on my own machine.*

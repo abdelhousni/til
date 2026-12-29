@@ -132,4 +132,4 @@ The inner layers are the same on WSL2 and on a VM. Only the steps that create an
 9. The full lifecycle as code on WSL2 and VMs, from `make up` to `make down`
 10. Baking the environment: one OCI image for WSL, VMs and containers
 
-This entry is an overview: no commands were run for it. The WSL commands it lists need Windows, and each later entry says where its own commands ran.
+*Not run: this entry is an overview. The WSL commands it lists need Windows, and each later entry says where its own commands ran.*
