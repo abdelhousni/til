@@ -46,9 +46,9 @@ podman run -d --name sem-toy -p 127.0.0.1:3000:3000 \
 - The `SEMAPHORE_ADMIN…` variables create the first account.
 - `-v "$PWD:/toy:ro"` shows the current directory inside the container as `/toy`, read-only.
 
-With Docker, replace `podman` with `docker`; the rest is the same.
+With Docker, replace `podman` with `docker`; the rest is the same. If the pull stops with `error getting credentials`, [this entry](../containers/docker-pull-error-getting-credentials-keyring-helper.md) has the cause and the fix.
 
-*SELinux* is the Linux security module that Fedora and RHEL use to restrict what each process may access. Where it is active (`getenforce` prints `Enforcing`), it may refuse the container access to the directory. The `Z` option, `:ro,Z`, relabels the directory for this container ([`podman run`](https://docs.podman.io/en/latest/markdown/podman-run.1.html), `--volume`). On RHEL 9.9 in WSL2 (Linux on Windows), the toy ran with and without it; whether SELinux was enforcing there wasn't recorded, so that run doesn't show that `Z` is unnecessary elsewhere.
+*SELinux* is the Linux security module that Fedora and RHEL use to restrict what each process may access. Where it is active (`getenforce` prints `Enforcing`), it may refuse the container access to the directory. The `Z` option, `:ro,Z`, relabels the directory for this container ([`podman run`](https://docs.podman.io/en/latest/markdown/podman-run.1.html), `--volume`). On RHEL 9.9 in WSL2 (Linux on Windows), the toy ran with and without it, but `getenforce` printed `Disabled` there: a host where SELinux is enforcing is still untested.
 
 ## Four things to fill in
 
