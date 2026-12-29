@@ -10,7 +10,7 @@ VENV := .venv
 VENV_PYTHON := $(VENV)/bin/python
 PORT ?= 8000
 
-.PHONY: help venv build serve check check-external readme preflight clean clean-all check-history warn-untracked
+.PHONY: help venv build serve check check-external check-mermaid check-svg check-entries readme preflight clean clean-all check-history warn-untracked
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
 
@@ -27,8 +27,9 @@ $(VENV_PYTHON): requirements.txt
 	$(VENV_PYTHON) -m pip install --quiet -r requirements.txt
 	@touch $(VENV_PYTHON)
 
-build: check-history warn-untracked $(VENV_PYTHON) ## Build the site into _site/
+build: check-history warn-untracked $(VENV_PYTHON) ## Build the site and its search index into _site/
 	$(VENV_PYTHON) build_site.py
+	$(VENV_PYTHON) -m pagefind --site _site
 
 serve: build ## Build, then serve _site/ on localhost (override PORT=)
 	@echo
@@ -36,8 +37,30 @@ serve: build ## Build, then serve _site/ on localhost (override PORT=)
 	@echo
 	$(VENV_PYTHON) -m http.server $(PORT) -d _site
 
-check: build ## Build and check internal links only (fast)
+check: build check-mermaid check-svg ## Build, check internal links, Mermaid syntax and SVG files (fast)
 	$(VENV_PYTHON) check_links.py
+
+# Advisory, and deliberately not part of "check" or "preflight": it needs
+# JEV_API_KEY, calls a third-party service and only ever suggests. It sends the
+# text of each entry it checks to that service, so run it on drafts you are
+# happy to share. The script uses only the standard library, so no virtualenv.
+#   make check-entries                     entries changed since origin/main
+#   make check-entries FILES="a/b.md"      just these entries
+#   make check-entries FILES=--all         every entry (about 130 calls)
+FILES ?= --changed origin/main
+check-entries: ## Ask Jev whether changed entries define their terms (advisory; needs JEV_API_KEY)
+	@if [ "$(FILES)" = "--all" ]; then $(PYTHON) check_entries.py; else $(PYTHON) check_entries.py $(FILES); fi
+
+node_modules: package.json package-lock.json
+	npm ci --no-audit --no-fund
+	@touch node_modules
+
+check-mermaid: node_modules ## Parse every Mermaid diagram with Mermaid's own parser
+	node check_mermaid.mjs
+
+# Standard library only: no virtualenv, no package.
+check-svg: ## Check hand-written SVG diagrams: well-formed, titled, self-contained
+	$(PYTHON) check_svg.py
 
 check-external: build ## Build and check external links too (slow; this is the deploy gate)
 	$(VENV_PYTHON) check_links.py --external
@@ -45,15 +68,15 @@ check-external: build ## Build and check external links too (slow; this is the d
 readme: check-history warn-untracked $(VENV_PYTHON) ## Regenerate the README index in place
 	$(VENV_PYTHON) update_readme.py --rewrite
 
-preflight: readme check-external ## Everything CI runs, in CI's order
+preflight: readme check-external check-mermaid check-svg ## Everything CI runs, in CI's order
 	@echo
 	@echo "  Preflight clean -- this is what the deploy will do."
 
 clean: ## Remove the built site
 	rm -rf _site
 
-clean-all: clean ## Remove the built site and the virtualenv
-	rm -rf $(VENV)
+clean-all: clean ## Remove the built site, the virtualenv and node_modules
+	rm -rf $(VENV) node_modules
 
 # Entry dates come from "git log --follow --diff-filter=A", so history has to
 # be there. CI sets fetch-depth: 0 for exactly this reason. A shallow clone

@@ -42,7 +42,7 @@ sudo dnf install gh
 (RHEL/CentOS on the older DNF4 use `sudo dnf config-manager --add-repo ...` instead of `addrepo --from-repofile=...` — the flag changed between DNF4 and DNF5.)
 
 ```sh
-gh auth login          # interactive: pick github.com or a GHES hostname, HTTPS or SSH, browser or token
+gh auth login          # interactive: pick github.com or a GHES (GitHub Enterprise Server, a company's self-hosted GitHub) hostname, HTTPS or SSH, browser or token
 gh auth setup-git       # <- the important one, see below
 gh auth status          # confirm
 ```
@@ -68,7 +68,7 @@ The personal access token needs at least the `api` and `write_repository` scopes
 
 ## 4. The gotcha: `glab` does not do what `gh auth setup-git` does
 
-This is the one that's easy to assume works by analogy and doesn't. `gh` bridges its stored token into git's own HTTPS auth; `glab` has no equivalent command. Its token lives in the OS keyring (or the config file, in CI) purely for `glab`'s own API calls — issues, MRs, pipelines, releases. A plain `git clone`/`git push` against `https://gitlab.com/...` never touches it: `glab`'s command list has a `docker-helper` for container-registry auth, but nothing that plugs into git's `credential.helper` for the base git protocol.
+This is the one that's easy to assume works by analogy and doesn't. `gh` bridges its stored token into git's own HTTPS auth; `glab` has no equivalent command. Its token lives in the OS [keyring](../containers/docker-pull-error-getting-credentials-keyring-helper.md), a service that keeps passwords encrypted (or the config file, in CI) purely for `glab`'s own API calls — issues, MRs, pipelines, releases. A plain `git clone`/`git push` against `https://gitlab.com/...` never touches it: `glab`'s command list has a `docker-helper` for container-registry auth, but nothing that plugs into git's `credential.helper` for the base git protocol.
 
 So after `glab auth login`, `git push` to a GitLab remote over HTTPS still prompts for its own credentials, separately. Two ways to actually fix that:
 

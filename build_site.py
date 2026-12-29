@@ -6,6 +6,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+from datetime import datetime, timezone
 import sys
 from xml.sax.saxutils import escape
 
@@ -21,8 +22,13 @@ from pygments.formatters import HtmlFormatter  # noqa: E402
 
 site = root / "_site"
 SITE_TITLE = "Abdellatif Housni: TIL"
-SITE_URL = "https://abdelhousni.github.io/til"
+SITE_URL = "https://til.housni.eu"
+# Atom ids must never change once published (RFC 4287, 4.2.6), so feed and
+# entry ids keep the URL the site first lived at. Readers would otherwise
+# see every entry as new after the move to the custom domain.
+FEED_ID_BASE = "https://abdelhousni.github.io/til"
 SITE_AUTHOR = "Abdellatif Housni"
+REPO_URL = "https://github.com/abdelhousni/til"
 AUTHOR_SAME_AS = [
     "https://github.com/abdelhousni",
     "https://www.linkedin.com/in/abdelhousni/",
@@ -36,12 +42,57 @@ LLMS_TXT_SUMMARY = (
 )
 BING_VERIFICATION_CODE = "B109FF34ED264CD7CDA115D1B13A4C7F"
 SKIP_DIRS = {".git", ".github", "__pycache__"}
+# Image files sitting next to an entry are published beside it, so the
+# markdown can reference them by bare filename: `![...](screenshot.png)`
+# works both on the built site and in the markdown twin.
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
 SERIES_MANIFEST = root / "series.json"
+# Old page path -> new page path, both relative to the site root. GitHub
+# Pages has no server-side redirects, so a renamed entry keeps its old URL
+# working through a stub page that forwards to the new one.
+REDIRECTS_MANIFEST = root / "redirects.json"
+
+REDIRECT_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="{url}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={url}">
+</head>
+<body>
+<p>This page moved to <a href="{url}">{url}</a>.</p>
+</body>
+</html>
+"""
 FEED_ENTRY_LIMIT = 50
 LLMS_TXT_EXCERPT_LIMIT = 200
 RECENT_TILS_LIMIT = 10
 
 TAG_RE = re.compile(r"<[^>]+>")
+
+
+# Search runs entirely in the reader's browser: Pagefind indexes _site after
+# this script (python -m pagefind --site _site) and writes the index and the
+# component UI into _site/pagefind/. Entry pages mark <main> with
+# data-pagefind-body, so only entries are indexed, never the homepage, topic
+# pages or redirect stubs. `prefix` is the path from the page to the site root.
+def search_head(prefix):
+    return (
+        f'<link rel="stylesheet" href="{prefix}pagefind/pagefind-component-ui.css">\n'
+        f'<script src="{prefix}pagefind/pagefind-component-ui.js" type="module"></script>'
+    )
+
+
+# bundle-path="./" is resolved against pagefind-component-ui.js, which sits in
+# pagefind/ beside pagefind.js. Without it the component UI loads
+# /pagefind/pagefind.js from the root of the host, which is a 404 when the
+# site is served from a subdirectory such as abdelhousni.github.io/til/.
+# Result links then follow the bundle's location, so they get the /til/ too.
+SEARCH_UI = """<div class="search"><pagefind-modal-trigger></pagefind-modal-trigger></div>
+<pagefind-config bundle-path="./"></pagefind-config>
+<pagefind-modal></pagefind-modal>"""
 
 
 def plain_text_summary(html_body, limit=160):
@@ -81,18 +132,22 @@ PAGE_TEMPLATE = """<!doctype html>
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
 <link rel="stylesheet" href="../style.css">
+{search_head}
 <link rel="alternate" type="application/atom+xml" title="{site_title}" href="../feed.atom">
 <link rel="alternate" type="text/markdown" href="{slug}.md">
 <link rel="describedby" href="../llms.txt">
 </head>
 <body>
-<header><a href="../index.html">&larr; All TILs</a> &middot; <a href="./">{topic}</a></header>
-<main>
+<header><a href="../index.html">&larr; All TILs</a> &middot; <a href="./">{topic}</a>
+{search_ui}
+{translate_links}</header>
+<main data-pagefind-body>
 <h1>{title}</h1>
-<p class="meta">{topic} - {date}</p>
+<p class="meta"><span data-pagefind-filter="topic">{topic}</span><span data-pagefind-ignore> - {date}</span></p>
 {body}
-{series_nav}</main>
-{mermaid_script}</body>
+<p class="created" data-pagefind-ignore>{created_line}</p>
+<div data-pagefind-ignore>{series_nav}</div></main>
+{translate_script}{mermaid_script}{analytics_script}</body>
 </html>
 """
 
@@ -111,6 +166,7 @@ INDEX_TEMPLATE = """<!doctype html>
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}/">
 <link rel="stylesheet" href="style.css">
+{search_head}
 <link rel="alternate" type="application/atom+xml" title="{title}" href="feed.atom">
 <link rel="describedby" href="llms.txt">
 {rel_me_links}
@@ -119,15 +175,17 @@ INDEX_TEMPLATE = """<!doctype html>
 <body>
 <header>
 <h1>{title}</h1>
-<p>Things I've learned, collected in <a href="https://github.com/abdelhousni/til">abdelhousni/til</a>. Site pattern and tooling adapted from <a href="https://github.com/simonw/til">simonw/til</a>.<br>
+{search_ui}
+{translate_links}<p>Things I've learned, collected in <a href="https://github.com/abdelhousni/til">abdelhousni/til</a>. Site pattern and tooling adapted from <a href="https://github.com/simonw/til">simonw/til</a>.<br>
 <a href="https://www.linkedin.com/in/abdelhousni/"><img src="https://img.shields.io/badge/abdelhousni-0A66C2?style=flat&amp;logo=Linkedin&amp;logoColor=white&amp;labelColor=0A66C2" alt="LinkedIn Badge"></a>
 </p>
+<p>Entries are drafted with Claude Code, which also runs the commands they describe, usually in a Linux cloud container; I choose the topics, review and edit every entry, and publish it. Entries end with a line saying what was run and what wasn't; older ones may not have it yet.</p>
 <p>{count} TILs so far. <a href="feed.atom">Atom feed</a>.</p>
 </header>
 <main>
 {body}
 </main>
-</body>
+{translate_script}{analytics_script}</body>
 </html>
 """
 
@@ -145,17 +203,20 @@ TOPIC_TEMPLATE = """<!doctype html>
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
 <link rel="stylesheet" href="../style.css">
+{search_head}
+<link rel="alternate" type="application/atom+xml" title="{topic} - {site_title}" href="feed.atom">
 <link rel="alternate" type="application/atom+xml" title="{site_title}" href="../feed.atom">
 <link rel="describedby" href="../llms.txt">
 </head>
 <body>
-<header><a href="../index.html">&larr; All TILs</a></header>
+<header><a href="../index.html">&larr; All TILs</a>
+{search_ui}</header>
 <main>
 <h1>{topic}</h1>
-<p class="meta">{count} TIL{plural} filed under {topic}.</p>
+<p class="meta">{count} TIL{plural} filed under {topic}. <a href="feed.atom">Atom feed</a> for this topic.</p>
 {body}
 </main>
-</body>
+{analytics_script}</body>
 </html>
 """
 
@@ -190,9 +251,9 @@ Sitemap: {site_url}/sitemap.xml
 FEED_TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
 <title>{title}</title>
-<link href="{site_url}/feed.atom" rel="self"/>
-<link href="{site_url}/"/>
-<id>{site_url}/</id>
+<link href="{self_url}" rel="self"/>
+<link href="{alternate_url}"/>
+<id>{feed_id}</id>
 <updated>{updated}</updated>
 <author>
 <name>{author}</name>
@@ -202,23 +263,40 @@ FEED_TEMPLATE = """<?xml version="1.0" encoding="utf-8"?>
 </feed>
 """
 
+# xml:base makes relative URLs inside an entry (cross-links, images)
+# resolve against the entry's own page, not against feed.atom at the site
+# root, where "nixos-wsl-install.png" would point at a file that isn't there.
 FEED_ENTRY_TEMPLATE = """<entry>
 <title>{title}</title>
 <link href="{url}"/>
-<id>{url}</id>
+<id>{id}</id>
 <updated>{updated}</updated>
-<content type="html">{content}</content>
+<content type="html" xml:base="{url}">{content}</content>
 </entry>"""
 
 STYLE = """
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
 header { margin-bottom: 2rem; }
+header .search { margin: .75rem 0 0; }
 header a { text-decoration: none; color: #0969da; }
+header .translate { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; font-size: .85rem; }
+header .translate .chip { display: inline-flex; align-items: baseline; gap: .4rem; min-height: 24px; padding: .3rem .7rem; border: 1px solid #d0d7de; border-radius: 999px; background: #fff; }
+header .translate .chip:hover { background: #f6f8fa; border-color: #0969da; }
+header .translate .chip:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+header .translate .chip svg { flex: none; align-self: center; }
+header .translate .chip small { color: #57606a; font-size: .78rem; }
+header .translate .chip small::before { content: "\\00B7  " / ""; }
+header .translate .local { color: #24292f; }
 h2 { border-bottom: 1px solid #d0d7de; padding-bottom: .3rem; margin-top: 2.5rem; }
 h3 { margin: 1.5rem 0 .2rem; font-size: 1rem; }
 ul { padding-left: 1.2rem; }
 li { margin: .25rem 0; }
 .meta { color: #57606a; font-size: .9rem; }
+.created {
+    border-top: 1px solid #ccc;
+    padding-top: 1em;
+    font-size: 0.8em;
+}
 .topic { color: #57606a; font-size: .85rem; font-weight: normal; }
 .topic a { color: inherit; }
 pre { background: #f6f8fa; padding: 1rem; overflow-x: auto; border-radius: 6px; }
@@ -227,6 +305,17 @@ pre code { background: none; padding: 0; }
 a { color: #0969da; }
 pre.mermaid { background: none; padding: 0; text-align: center; }
 pre.mermaid svg { max-width: 100%; height: auto; }
+.diagram-signature { text-align: right; color: #6e7781; font-size: .75rem; margin: .25rem 0 1rem; }
+table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; font-size: .95rem; display: block; overflow-x: auto; }
+th, td { border: 1px solid #d0d7de; padding: .5rem .75rem; text-align: left; vertical-align: top; }
+thead th { background: #f6f8fa; font-weight: 600; border-bottom-width: 2px; }
+tbody tr:nth-child(even) { background: #f6f8fa; }
+table code { white-space: nowrap; }
+img { max-width: 100%; height: auto; }
+figure { margin: 1.5rem 0; }
+figure img { display: block; border: 1px solid #d0d7de; border-radius: 6px; box-shadow: 0 1px 3px rgba(31, 35, 40, .12); }
+figcaption { color: #57606a; font-size: .9rem; margin-top: .5rem; }
+figcaption code { font-size: .85em; }
 nav.series { margin-top: 2.5rem; border-top: 1px solid #d0d7de; padding-top: 1rem; }
 nav.series .series-part { color: #57606a; font-size: .9rem; margin: 0 0 .5rem; }
 nav.series ul { list-style: none; padding: 0; margin: 0; }
@@ -234,6 +323,85 @@ nav.series li { margin: .35rem 0; }
 ol.reading-order { padding-left: 1.4rem; }
 ol.reading-order li { margin: .25rem 0; }
 .elsewhere { color: #57606a; font-size: .85rem; }
+"""
+
+# GoatCounter page views: no cookies, the snippet as GoatCounter documents it.
+ANALYTICS_SCRIPT = """<script data-goatcounter="https://abdel.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+"""
+
+# The homepage and entry headers link to a machine translation: Google
+# Translate's page proxy, the only service found that translates a page from a
+# plain link, and Firefox's built-in translation, which runs on the reader's
+# own computer.
+# French is the default, without JavaScript too. This script only retargets
+# the Google link at the reader's first browser language when that is neither
+# English (the page's own) nor French. It loads nothing and sends nothing;
+# GoatCounter counts a click through data-goatcounter-click, read at click time.
+# Decorative icons, hidden from screen readers: a globe for the Google link,
+# a padlock for Firefox's translation, which keeps the text on the computer.
+GLOBE_ICON = (
+    '<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16">'
+    '<g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.5"/>'
+    '<ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13M2.6 4.7h10.8M2.6 11.3h10.8"/></g></svg>'
+)
+PADLOCK_ICON = (
+    '<svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16">'
+    '<g fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7" rx="1.5"/>'
+    '<path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></g></svg>'
+)
+# data-goatcounter-title keeps the icons' markup out of the event's title,
+# which GoatCounter otherwise takes from the link's innerHTML.
+TRANSLATE_LINKS = (
+    '<p class="translate">'
+    '<a id="translate-google" class="chip" href="https://translate.google.com/translate?sl=en&amp;tl=fr&amp;hl=fr&amp;u={url}"'
+    ' lang="fr" hreflang="fr" rel="nofollow" data-goatcounter-click="translate-fr"'
+    ' data-goatcounter-title="Lire en français (traduction automatique Google)">'
+    + GLOBE_ICON.replace("{", "{{").replace("}", "}}")
+    + '<span class="label">Lire en français</span> <small>traduction automatique Google</small></a>\n'
+    '<a id="translate-firefox" class="chip local" href="https://support.mozilla.org/kb/website-translation"'
+    ' lang="fr" data-goatcounter-click="translate-firefox"'
+    ' data-goatcounter-title="Traduire sur votre ordinateur avec Firefox">'
+    + PADLOCK_ICON.replace("{", "{{").replace("}", "}}")
+    + '<span class="label">Traduire sur votre ordinateur</span> <small>Firefox</small></a>'
+    '</p>\n'
+)
+
+TRANSLATE_SCRIPT = """<script>
+(function () {
+  var tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+  var lang = tag.split("-")[0].toLowerCase();
+  if (!lang || lang === "en" || lang === "fr") return;
+  // Google Translate needs the script variant for Chinese.
+  if (lang === "zh") lang = /-(tw|hk|mo|hant)\\b/i.test(tag) ? "zh-TW" : "zh-CN";
+  var name;
+  try {
+    name = new Intl.DisplayNames([lang], { type: "language" }).of(lang);
+  } catch (e) {
+    return;
+  }
+  if (!name || name === lang) return;
+  var google = document.getElementById("translate-google");
+  var firefox = document.getElementById("translate-firefox");
+  if (!google || !firefox) return;
+  var url = new URL(google.href);
+  url.searchParams.set("tl", lang);
+  url.searchParams.set("hl", lang);
+  google.href = url.href;
+  google.lang = google.hreflang = lang;
+  name = name.charAt(0).toLocaleUpperCase(lang) + name.slice(1);
+  google.dataset.goatcounterClick = "translate-" + lang;
+  google.dataset.goatcounterTitle = name + " (Google Translate)";
+  var label = google.querySelector(".label");
+  label.textContent = name;
+  // Only the name can be right to left (Arabic, Hebrew); the chip stays as it is.
+  label.dir = "auto";
+  google.querySelector("small").textContent = "Google Translate";
+  firefox.lang = "en";
+  firefox.dataset.goatcounterTitle = "Translate on your own computer with Firefox";
+  firefox.querySelector(".label").textContent = "Translate on your own computer";
+})();
+</script>
 """
 
 MERMAID_SCRIPT = """<script type="module">
@@ -248,19 +416,116 @@ MERMAID_SCRIPT = """<script type="module">
 # otherwise flatten it into an ordinary, unlabelled highlighted code block --
 # indistinguishable from any other unrecognized language, so nothing could
 # find it afterwards to render as a diagram.
+# translate="no" keeps a page translator (Google Translate's proxy, a
+# browser's own translation) away from the diagram source: translated, it is
+# no longer Mermaid syntax and renders as "Syntax error in text". Code blocks
+# don't need it, as translators already skip <code>.
 MERMAID_FENCE_RE = re.compile(r"^```mermaid[ \t]*\n(.*?)\n^```[ \t]*$", re.DOTALL | re.MULTILINE)
 
 
-def created_date(path):
+LIST_ITEM_RE = re.compile(r"^ {0,3}(?:[-*+]|\d+[.)])[ \t]+\S")
+FENCE_RE = re.compile(r"^ {0,3}(```|~~~)")
+
+
+TABLE_CELL_RE = re.compile(r"<(td|th)([^>]*)>(.*?)</\1>", re.S)
+TABLE_CELL_CODE_RE = re.compile(r"<code>(.*?)</code>", re.S)
+
+
+def unescape_pipes_in_table_code(body):
+    # A table cell can only hold a literal pipe as "\|". GitHub's table
+    # parser drops that backslash even inside code spans; Python-Markdown
+    # keeps it, so `a \| b` in a cell rendered as "a \| b". Only code in
+    # table cells is touched: elsewhere a "\|" is meant, as in a grep pattern.
+    def fix_code(code):
+        return "<code>" + code.group(1).replace("\\|", "|") + "</code>"
+
+    def fix_cell(cell):
+        tag, attrs, content = cell.groups()
+        return f"<{tag}{attrs}>{TABLE_CELL_CODE_RE.sub(fix_code, content)}</{tag}>"
+
+    return TABLE_CELL_RE.sub(fix_cell, body)
+
+
+def separate_lists_from_paragraphs(text):
+    """Insert a blank line before a list that directly follows a paragraph.
+
+    Python-Markdown only starts a list after a blank line, so
+
+        This entry is about:
+        - one thing;
+        - another.
+
+    renders as a single <p> with literal dashes. GitHub and CommonMark
+    render it as a list, which is how the entries are written. Fenced code
+    blocks are left alone, and so are lines inside a list already started,
+    including its indented sub-items and wrapped continuation lines.
+    """
+    out = []
+    fence = None
+    in_list = False
+    prev = ""
+    for line in text.split("\n"):
+        match = FENCE_RE.match(line)
+        if fence:
+            if match and match.group(1) == fence:
+                fence = None
+        elif match:
+            fence = match.group(1)
+            in_list = False
+        elif not line.strip():
+            pass
+        elif LIST_ITEM_RE.match(line):
+            if prev.strip() and not in_list and not prev.lstrip().startswith("|"):
+                out.append("")
+            in_list = True
+        elif not prev.strip() and not line.startswith((" ", "\t")):
+            in_list = False
+        out.append(line)
+        prev = line
+    return "\n".join(out)
+
+
+# Every diagram on the site is signed (see CLAUDE.md, "Signing diagrams").
+# A hand-written SVG carries the line itself; a Mermaid block can't show a
+# footer cleanly, so the build adds the same line under each rendered one.
+SIGNATURE = "Abdellatif Housni · til.housni.eu"
+
+
+def diagram_signature(created_date):
+    """The line under a Mermaid diagram. The year is the entry's creation
+    year (when the diagram was drawn), or this year for an uncommitted draft."""
+    year = created_date[:4] if created_date[:4].isdigit() else str(datetime.now().year)
+    return f'<p class="diagram-signature" translate="no">© {year} {SIGNATURE}</p>'
+
+
+def created_date_and_timestamp(path):
+    """(YYYY-MM-DD, unix seconds) of the commit that first added this file.
+
+    The date is what a reader sees; the timestamp is only ever a sort key.
+    Both come out of one `git log` call so the two can never disagree.
+
+    The timestamp exists because ordering by the short date alone stops
+    being an ordering the moment two entries share a day, which happens
+    routinely here. Python's sort is stable, so same-day entries keep the
+    order the tree was walked in -- topic directory, then filename -- and
+    the newest entry of the day lands below older ones under a heading
+    that promises the opposite. Unix seconds also compare correctly across
+    timezones, which an ISO-8601 string compared as text does not.
+
+    A file with no creation commit yet sorts as though it were the newest
+    thing in the repository, which is what a local preview of a draft
+    wants, and matches what the "unknown" string happened to do before.
+    """
     for args in (
-        ["git", "log", "--follow", "--diff-filter=A", "--format=%ad", "--date=short", "--", str(path)],
-        ["git", "log", "--follow", "--format=%ad", "--date=short", "--", str(path)],
+        ["git", "log", "--follow", "--diff-filter=A", "--format=%ad\t%at", "--date=short", "--", str(path)],
+        ["git", "log", "--follow", "--format=%ad\t%at", "--date=short", "--", str(path)],
     ):
         result = subprocess.run(args, cwd=root, capture_output=True, text=True, check=True)
-        dates = result.stdout.strip().splitlines()
-        if dates:
-            return dates[-1]
-    return "unknown"
+        lines = result.stdout.strip().splitlines()
+        if lines:
+            date, _, stamp = lines[-1].partition("\t")
+            return date, int(stamp)
+    return "unknown", float("inf")
 
 
 def last_modified_datetime(path):
@@ -277,6 +542,46 @@ def last_modified_datetime(path):
     )
     timestamp = result.stdout.strip()
     return timestamp if timestamp else "1970-01-01T00:00:00Z"
+
+
+def get_file_times(repo_path, filepath):
+    """Get created and updated times for a file, following renames."""
+    # Ported verbatim from simonw/til's build_database.py so the "Created ...,
+    # updated ..." line means exactly what it does on til.simonwillison.net.
+    # Get all commit dates for this file, following renames
+    # First line is most recent (updated), last line is oldest (created)
+    result = subprocess.run(
+        ["git", "log", "--follow", "--format=%cI", "--", filepath],
+        cwd=repo_path,
+        capture_output=True,
+        text=True,
+    )
+    output = result.stdout.strip()
+    if not output:
+        return None
+    dates = output.split("\n")
+    updated_dt = datetime.fromisoformat(dates[0])
+    created_dt = datetime.fromisoformat(dates[-1])
+    return {
+        "created": created_dt.isoformat(),
+        "created_utc": created_dt.astimezone(timezone.utc).isoformat(),
+        "updated": updated_dt.isoformat(),
+        "updated_utc": updated_dt.astimezone(timezone.utc).isoformat(),
+    }
+
+
+def created_line(til, url):
+    """The inside of <p class="created">, following simonw/til's
+    templates/pages/{topic}/{slug}.html line for line: "updated" and the
+    History link only appear once the file has changed since it was created.
+    """
+    if til is None:
+        return f'Not committed yet &middot; <a href="{url}">Edit</a>'
+    line = f"Created {til['created']}"
+    if til["created"] != til["updated"]:
+        history = url.replace(f"{REPO_URL}/blob/", f"{REPO_URL}/commits/")
+        line += f""", updated {til['updated']} &middot; <a href="{history}">History</a>"""
+    return line + f' &middot; <a href="{url}">Edit</a>'
 
 
 def title_for(path, text):
@@ -346,6 +651,11 @@ def build_llms_txt(all_entries, topics, series_nav):
         "topics. Each line gives the entry's first-publication date, its place in a "
         "reading series where it has one, and how it opens.",
         "",
+        "Entries are drafted with Claude Code, which also runs the commands they describe, "
+        "usually in a Linux cloud container; the author chooses the topics, reviews and "
+        "edits every entry, and publishes it. Entries end with a line saying what was run "
+        "and what wasn't; older ones may not have it yet.",
+        "",
     ]
     for topic, rows, _ in sorted(topics, key=lambda t: t[0]):
         lines.append(f"## {topic}")
@@ -367,6 +677,7 @@ def build_llms_txt(all_entries, topics, series_nav):
         "",
         f"- [Homepage]({SITE_URL}/): the rendered site, with the same entries grouped by topic.",
         f"- [Atom feed]({SITE_URL}/feed.atom): stamped by last modification, not first publication.",
+        f"- Topic feeds: each topic has its own Atom feed at `{SITE_URL}/<topic>/feed.atom`, linked from its index page.",
         f"- [Sitemap]({SITE_URL}/sitemap.xml): every HTML page, including the per-topic indexes.",
         "- [Source repository](https://github.com/abdelhousni/til): the markdown these pages are built from.",
         "",
@@ -374,7 +685,11 @@ def build_llms_txt(all_entries, topics, series_nav):
     return "\n".join(lines)
 
 
-def build_feed(entries):
+def build_feed(entries, title=SITE_TITLE, path=""):
+    # path is "" for the whole site, or "<topic>/" for a topic's own feed.
+    # The site feed keeps its id on FEED_ID_BASE (see above); topic feeds
+    # were first published on the custom domain, so their id is the topic
+    # page's URL there.
     # Sorted and stamped by last_modified, not creation date -- an edited
     # older entry should surface near the top and look "updated" to
     # subscribers, the same way any other feed behaves.
@@ -384,12 +699,22 @@ def build_feed(entries):
         FEED_ENTRY_TEMPLATE.format(
             title=escape(e["title"]),
             url=e["url"],
+            id=FEED_ID_BASE + e["url"].removeprefix(SITE_URL),
             updated=e["last_modified"],
             content=escape(e["html_body"]),
         )
         for e in entries
     )
-    return FEED_TEMPLATE.format(title=SITE_TITLE, site_url=SITE_URL, author=SITE_AUTHOR, updated=updated, entries=entry_xml)
+    return FEED_TEMPLATE.format(
+        title=escape(title),
+        self_url=f"{SITE_URL}/{path}feed.atom",
+        alternate_url=f"{SITE_URL}/{path}",
+        feed_id=f"{SITE_URL}/{path}" if path else f"{FEED_ID_BASE}/",
+        site_url=SITE_URL,
+        author=SITE_AUTHOR,
+        updated=updated,
+        entries=entry_xml,
+    )
 
 
 ORDINALS = [
@@ -553,6 +878,10 @@ def main():
     for topic_dir in sorted(root.iterdir()):
         if not topic_dir.is_dir() or topic_dir.name in SKIP_DIRS or topic_dir.name.startswith("."):
             continue
+        for image in sorted(topic_dir.iterdir()):
+            if image.suffix.lower() in IMAGE_SUFFIXES:
+                (site / topic_dir.name).mkdir(parents=True, exist_ok=True)
+                shutil.copy2(image, site / topic_dir.name / image.name)
         for md in sorted(topic_dir.glob("*.md")):
             text = md.read_text()
             articles.append(
@@ -572,16 +901,20 @@ def main():
     for article in articles:
         md, text, title = article["path"], article["text"], article["title"]
         topic, slug = article["topic"], article["slug"]
-        date = created_date(md)
+        date, created_ts = created_date_and_timestamp(md)
         last_modified = last_modified_datetime(md)
         body_text = rewrite_relative_md_links(strip_leading_title(text, title))
         body_text, has_mermaid = MERMAID_FENCE_RE.subn(
-            lambda m: f'<pre class="mermaid">\n{escape(m.group(1))}\n</pre>', body_text
-        )
-        html_body = markdown.markdown(
+            lambda m: f'<pre class="mermaid" translate="no" data-pagefind-ignore>\n{escape(m.group(1))}\n</pre>\n'
+            + diagram_signature(date),
             body_text,
-            extensions=["fenced_code", "tables", "codehilite"],
-            extension_configs={"codehilite": {"guess_lang": False}},
+        )
+        html_body = unescape_pipes_in_table_code(
+            markdown.markdown(
+                separate_lists_from_paragraphs(body_text),
+                extensions=["fenced_code", "tables", "codehilite"],
+                extension_configs={"codehilite": {"guess_lang": False}},
+            )
         )
         url = f"{SITE_URL}/{topic}/{slug}.html"
         description = attr_escape(plain_text_summary(html_body))
@@ -598,15 +931,25 @@ def main():
                 slug=slug,
                 date=date,
                 body=html_body,
+                created_line=created_line(get_file_times(root, md), f"{REPO_URL}/blob/main/{topic}/{slug}.md"),
                 series_nav=render_series_nav(series_nav.get(f"{topic}/{slug}")),
                 site_title=SITE_TITLE,
                 description=description,
                 author=SITE_AUTHOR,
                 url=url,
+                translate_links=TRANSLATE_LINKS.format(url=url),
+                search_head=search_head("../"),
+                search_ui=SEARCH_UI,
+                translate_script=TRANSLATE_SCRIPT,
                 mermaid_script=MERMAID_SCRIPT if has_mermaid else "",
+                analytics_script=ANALYTICS_SCRIPT,
             )
         )
-        row = {"title": title, "date": date, "slug": slug}
+        row = {"title": title, "date": date, "created_ts": created_ts, "slug": slug}
+        # Tie-breaker for entries added in the same commit, as a series often
+        # is: its reading order, rather than the filename order they'd
+        # otherwise keep (which put part 3 of the Ansible series before 1 and 2).
+        row["series_pos"] = series_nav.get(f"{topic}/{slug}", {}).get("position", 0)
         rows_by_topic.setdefault(topic, []).append(row)
         all_entries.append(
             {**row, "topic": topic, "html_body": html_body, "url": url, "last_modified": last_modified}
@@ -614,7 +957,12 @@ def main():
 
     topics = []
     for topic, rows in rows_by_topic.items():
-        rows.sort(key=lambda r: r["date"])
+        rows.sort(key=lambda r: (r["created_ts"], r["series_pos"]))
+        # Topics stay ordered by first-entry *date*, deliberately: several
+        # topics were seeded on the same day, so switching this key to the
+        # timestamp too would reshuffle every section on the homepage to fix
+        # an ordering nobody reads as chronological. The entries inside each
+        # topic are what had to be corrected.
         topics.append((topic, rows, rows[0]["date"]))
 
     topics.sort(key=lambda t: t[2])
@@ -636,7 +984,7 @@ def main():
     # "Recent TILs" -- same section til.simonwillison.net's own homepage
     # leads with: a reverse-chronological feed of the latest entries with a
     # short excerpt each, distinct from the exhaustive per-topic lists below.
-    recent = sorted(all_entries, key=lambda e: e["date"], reverse=True)[:RECENT_TILS_LIMIT]
+    recent = sorted(all_entries, key=lambda e: (e["created_ts"], e["series_pos"]), reverse=True)[:RECENT_TILS_LIMIT]
     if recent:
         body_parts.append("<h2>Recent TILs</h2>")
         for e in recent:
@@ -667,6 +1015,11 @@ def main():
             url=SITE_URL,
             person_schema=build_person_schema(),
             bing_verification_code=BING_VERIFICATION_CODE,
+            translate_links=TRANSLATE_LINKS.format(url=f"{SITE_URL}/"),
+            search_head=search_head(""),
+            search_ui=SEARCH_UI,
+            translate_script=TRANSLATE_SCRIPT,
+            analytics_script=ANALYTICS_SCRIPT,
         )
     )
     entries_by_key = {f"{e['topic']}/{e['slug']}": e for e in all_entries}
@@ -683,13 +1036,33 @@ def main():
                 description=attr_escape(f"{len(rows)} TIL{plural} filed under {topic} on {SITE_TITLE}."),
                 author=SITE_AUTHOR,
                 url=topic_url,
+                search_head=search_head("../"),
+                search_ui=SEARCH_UI,
+                analytics_script=ANALYTICS_SCRIPT,
             )
         )
+        topic_entries = [e for e in all_entries if e["topic"] == topic]
+        (site / topic / "feed.atom").write_text(build_feed(topic_entries, f"{topic} - {SITE_TITLE}", f"{topic}/"))
 
     (site / "feed.atom").write_text(build_feed(all_entries))
     (site / "sitemap.xml").write_text(build_sitemap(all_entries, topics))
     (site / "robots.txt").write_text(ROBOTS_TXT.format(site_url=SITE_URL))
     (site / "llms.txt").write_text(build_llms_txt(all_entries, topics, series_nav))
+    write_redirects()
+
+
+def write_redirects():
+    """Write a forwarding stub for every renamed page in redirects.json."""
+    if not REDIRECTS_MANIFEST.exists():
+        return
+    for old, new in json.loads(REDIRECTS_MANIFEST.read_text()).items():
+        if not (site / new).exists():
+            sys.exit(f"redirects.json: {old} points to {new}, which the build didn't produce")
+        if (site / old).exists():
+            sys.exit(f"redirects.json: {old} is still a real page; remove the redirect")
+        stub = site / old
+        stub.parent.mkdir(parents=True, exist_ok=True)
+        stub.write_text(REDIRECT_TEMPLATE.format(url=attr_escape(f"{SITE_URL}/{new}")))
 
 
 if __name__ == "__main__":
