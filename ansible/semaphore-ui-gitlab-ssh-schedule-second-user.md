@@ -110,13 +110,11 @@ ok: [target1] =>
     msg: ansible on target1
 ```
 
-If the clone fails, the message says which side to look at:
+If it fails, the message says which side to look at:
 
-| Message in the log | Cause |
-|---|---|
-| `git@gitlab: Permission denied (publickey).` | GitLab doesn't know the key: the deploy key is missing |
-| `The project you were looking for could not be found or you don't have permission to view it.` | GitLab knows the key, but it doesn't open this path: check the group or user in the URL, `root` here |
-| `the playbook: …/remote.yml could not be found` | the clone worked, but the file isn't at that path on the branch: from Git, only what was pushed exists |
+- **`Permission denied (publickey)`**: GitLab doesn't know the key. The deploy key is missing.
+- **`The project you were looking for could not be found or you don't have permission to view it`**: GitLab knows the key, but it doesn't open this path. Check the group or user in the URL, `root` here.
+- **`the playbook: …/remote.yml could not be found`**: the clone worked, but the file isn't at that path on the branch. From Git, only what was pushed exists.
 
 ## Three other ways to start a run
 
