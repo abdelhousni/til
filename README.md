@@ -8,7 +8,7 @@ Entries are drafted with [Claude Code](https://claude.com/claude-code), which al
 
 Browse these TILs at https://til.housni.eu/
 
-<!-- count starts -->178<!-- count ends --> TILs so far. <a href="https://til.housni.eu/feed.atom">Atom feed here</a>.
+<!-- count starts -->184<!-- count ends --> TILs so far. <a href="https://til.housni.eu/feed.atom">Atom feed here</a>.
 
 <!-- index starts -->
 ## ansible
@@ -138,6 +138,7 @@ Browse these TILs at https://til.housni.eu/
 * [Adding a certificate to a Java keystore/truststore with keytool](https://til.housni.eu/tls/keytool-import-certificate-java-truststore.html) - 2026-09-05
 * [A Let's Encrypt certificate for a LAN-only service: Caddy, DNS-01 and deSEC](https://til.housni.eu/tls/caddy-dns-01-desec-dedyn-io.html) - 2026-10-08
 * [A wildcard certificate for a private Kubernetes cluster: cert-manager, DNS-01 and deSEC](https://til.housni.eu/tls/cert-manager-dns-01-desec-private-kubernetes.html) - 2026-11-01
+* [Diagnosing "works in some browsers, fails in others" with a missing intermediate](https://til.housni.eu/tls/checking-a-certificate-chain-with-openssl.html) - 2027-01-02
 
 ## cloud-init
 
@@ -153,6 +154,7 @@ Browse these TILs at https://til.housni.eu/
 * [Conventional Commits: commit messages that tools can read](https://til.housni.eu/git/conventional-commits-messages-that-tools-can-read.html) - 2026-11-08
 * [`git config user.email` isn't the identity Git commits with: check `git var`](https://til.housni.eu/git/git-config-user-email-is-not-the-commit-identity.html) - 2026-11-08
 * [Signed commits shown as "Unverified" on GitHub: the signature is checked against the committer](https://til.housni.eu/git/unverified-commits-from-a-cloud-session.html) - 2026-11-30
+* [Ignore your own scratch files without touching `.gitignore`: use `.git/info/exclude`](https://til.housni.eu/git/ignore-local-files-without-touching-gitignore.html) - 2027-01-02
 
 ## oauth2
 
@@ -179,6 +181,7 @@ Browse these TILs at https://til.housni.eu/
 * [Installing kube-prometheus on RKE2, one step at a time](https://til.housni.eu/kubernetes/kube-prometheus-on-rke2-step-by-step.html) - 2026-11-08
 * [Kustomize overlays: trimming an upstream release without editing it](https://til.housni.eu/kubernetes/kustomize-overlays-trimming-an-upstream-release.html) - 2026-11-08
 * [Two RKE2 kubeconfigs merge into one cluster: rename before you merge](https://til.housni.eu/kubernetes/merge-kubeconfig-rke2-default-names.html) - 2026-11-30
+* [The HorizontalPodAutoscaler scales on an average, and it can't see a quota](https://til.housni.eu/kubernetes/horizontal-pod-autoscaler-rke2.html) - 2027-01-02
 
 ## packer
 
@@ -202,6 +205,7 @@ Browse these TILs at https://til.housni.eu/
 ## apache
 
 * [A conditional redirect that skips one path, on Apache 2.2 through 2.4](https://til.housni.eu/apache/conditional-redirect-exclude-one-path.html) - 2026-09-18
+* [A 503 maintenance page for everyone except your own IP, on current Apache](https://til.housni.eu/apache/maintenance-mode-allow-one-ip.html) - 2027-01-02
 
 ## linux
 
@@ -272,6 +276,14 @@ Browse these TILs at https://til.housni.eu/
 
 * [Docker Swarm and Kubernetes side by side: the same concepts, two vocabularies](https://til.housni.eu/containers/docker-swarm-vs-kubernetes-cheat-sheet.html) - 2026-11-19
 * [`docker pull` of a public image fails with "error getting credentials": the CLI picked a keyring helper by itself](https://til.housni.eu/containers/docker-pull-error-getting-credentials-keyring-helper.html) - 2026-12-29
+
+## gitlab
+
+* [GitLab on Kubernetes: the Helm chart or the GitLab Operator, and whether the Operator makes an upgrade easier](https://til.housni.eu/gitlab/gitlab-helm-chart-vs-gitlab-operator.html) - 2027-01-02
+
+## secrets
+
+* [Keep the SOPS age key in Bitwarden: `SOPS_AGE_KEY_CMD` runs `bw`, and no file holds the key in clear](https://til.housni.eu/secrets/sops-age-key-from-bitwarden-cli.html) - 2027-01-02
 <!-- index ends -->
 
 ---
