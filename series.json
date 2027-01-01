@@ -18,7 +18,8 @@
       "kubernetes/namespaces-resourcequota-limitrange-rke2.md",
       "kubernetes/liveness-readiness-startup-probes.md",
       "kubernetes/rke2-upgrade-with-the-lablabs-rke2-role.md",
-      "kubernetes/merge-kubeconfig-rke2-default-names.md"
+      "kubernetes/merge-kubeconfig-rke2-default-names.md",
+      "kubernetes/horizontal-pod-autoscaler-rke2.md"
     ]
   },
   "hashicorp": {
