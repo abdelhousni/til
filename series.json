@@ -46,7 +46,8 @@
       "ansible/shared-dev-server-for-vscode-remote-ssh.md",
       "ansible/ansible-lint-fix-in-the-editor-and-in-ci.md",
       "ansible/scaffolding-with-ansible-creator.md",
-      "ansible/collection-venv-with-ansible-dev-environment.md"
+      "ansible/collection-venv-with-ansible-dev-environment.md",
+      "ansible/ansible-lint-first-custom-rule.md"
     ]
   },
   "ansible-data-shaping": {
